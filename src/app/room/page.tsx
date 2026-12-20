@@ -5,7 +5,6 @@ import Link from "next/link";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
-import { PROFILE_PHOTO_URL } from "@/lib/site";
 
 type HotspotId = "desk" | "rack" | "bookshelf" | "contact";
 
@@ -1333,7 +1332,7 @@ export default function RoomTourPage() {
                   <div style={{ position: "relative", width: 52, height: 52, flexShrink: 0 }}>
                     {!avatarError ? (
                       <img
-                        src={PROFILE_PHOTO_URL || "/avatar.jpg"}
+                        src="/avatar.jpg"
                         alt="Isfan Fajar Anugrah"
                         onError={() => setAvatarError(true)}
                         style={{
