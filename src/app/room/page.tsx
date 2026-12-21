@@ -532,19 +532,17 @@ export default function RoomTourPage() {
               mouseBasePos.copy(m.position);
             }
             if (mat?.name === "Screen" || isScreenByName || isScreenByPos) {
-              if (!m.geometry.attributes.uv) {
-                m.geometry.computeBoundingBox();
-                const gb = m.geometry.boundingBox!;
-                const pos = m.geometry.attributes.position;
-                const uvs = new Float32Array(pos.count * 2);
-                const dx = Math.max(gb.max.x - gb.min.x, 0.001);
-                const dy = Math.max(gb.max.y - gb.min.y, 0.001);
-                for (let i = 0; i < pos.count; i++) {
-                  uvs[i * 2] = (pos.getX(i) - gb.min.x) / dx;
-                  uvs[i * 2 + 1] = 1 - (pos.getY(i) - gb.min.y) / dy;
-                }
-                m.geometry.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
+              m.geometry.computeBoundingBox();
+              const gb = m.geometry.boundingBox!;
+              const pos = m.geometry.attributes.position;
+              const uvs = new Float32Array(pos.count * 2);
+              const dx = Math.max(gb.max.x - gb.min.x, 0.001);
+              const dy = Math.max(gb.max.y - gb.min.y, 0.001);
+              for (let i = 0; i < pos.count; i++) {
+                uvs[i * 2] = (pos.getX(i) - gb.min.x) / dx;
+                uvs[i * 2 + 1] = 1 - (pos.getY(i) - gb.min.y) / dy;
               }
+              m.geometry.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
               const scrTex = mCenter.x < 0 ? win11Tex : toolkitTex;
               const scrMat = new THREE.MeshStandardMaterial({
                 map: scrTex,
