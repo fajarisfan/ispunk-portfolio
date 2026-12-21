@@ -436,6 +436,11 @@ export default function RoomTourPage() {
     let deskSurfaceY = 0.96;
     let loadedPc: THREE.Object3D | null = null;
     let pcMinY = 0;
+    let pcGlow: THREE.PointLight | null = null;
+    let mouseMesh: THREE.Object3D | null = null;
+    const mouseBasePos = new THREE.Vector3();
+    const mouseOffset = { x: 0, z: 0 };
+    let fanSpeed = 0.12;
 
     const toolkitTex = texLoader.load("/posters/it-toolkit.png");
     toolkitTex.colorSpace = THREE.SRGBColorSpace;
@@ -522,6 +527,10 @@ export default function RoomTourPage() {
               m.visible = false;
               return;
             }
+            if (n.includes("mouse") && !n.includes("pad")) {
+              mouseMesh = m;
+              mouseBasePos.copy(m.position);
+            }
             if (isScreenByName || isScreenByPos) {
               const scrTex = mCenter.x < 0 ? win11Tex : toolkitTex;
               const scrMat = new THREE.MeshStandardMaterial({
@@ -597,7 +606,7 @@ export default function RoomTourPage() {
           }
         }
       });
-      const pcGlow = new THREE.PointLight(0x38bdf8, 0.9, 0.7);
+      pcGlow = new THREE.PointLight(0x38bdf8, 0.9, 0.7);
       pcGlow.position.set(1.04, 1.12, -1.72);
       deskGroup.add(pcGlow);
       tagObject(pc, "desk");
@@ -1164,6 +1173,8 @@ export default function RoomTourPage() {
       const hit = getHitHotspot(e.clientX, e.clientY);
       setHoveredId(hit);
       renderer.domElement.style.cursor = hit ? "pointer" : "grab";
+      mouseOffset.x = THREE.MathUtils.clamp(pointer.x * 0.04, -0.04, 0.04);
+      mouseOffset.z = THREE.MathUtils.clamp(-pointer.y * 0.03, -0.03, 0.03);
     };
 
     const onPointerDown = (e: PointerEvent) => {
@@ -1231,16 +1242,24 @@ export default function RoomTourPage() {
       const t = performance.now() * 0.005;
       const pcOn = pcPowerRef.current;
       const rgbActive = pcOn && rgbOnRef.current;
-      if (pcOn) {
+      fanSpeed = THREE.MathUtils.lerp(fanSpeed, pcOn ? 0.12 : 0, pcOn ? 0.06 : 0.04);
+      if (fanSpeed > 0.0005) {
         spinningFans.forEach((fan) => {
-          fan.rotation.z += 0.08;
+          fan.rotation.z += fanSpeed;
         });
+      }
+      if (pcGlow) {
+        pcGlow.intensity = rgbActive ? (isNightRef.current ? 1.4 : 0.9) : 0;
+      }
+      if (mouseMesh) {
+        mouseMesh.position.x = THREE.MathUtils.lerp(mouseMesh.position.x, mouseBasePos.x + mouseOffset.x, 0.12);
+        mouseMesh.position.z = THREE.MathUtils.lerp(mouseMesh.position.z, mouseBasePos.z + mouseOffset.z, 0.12);
       }
       rgbMats.forEach((mat) => {
         mat.emissiveIntensity = rgbActive ? (isNightRef.current ? 2.2 : 1.4) : 0;
       });
       monitorScreenMats.forEach((mat) => {
-        mat.emissiveIntensity = pcOn ? 0.55 : 0;
+        mat.emissiveIntensity = pcOn ? 0.9 : 0;
         mat.color.setHex(pcOn ? 0xffffff : 0x050505);
       });
       if (serverPowerRef.current === "off") {
