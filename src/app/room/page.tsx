@@ -564,21 +564,21 @@ export default function RoomTourPage() {
       console.error("Failed to load /models/gaming-pc.glb:", err);
     });
 
-    // Guaranteed Dual Screen Overlays (Left: Windows 11, Right: IT-SUPPORT PRO)
+    // Dual Screen Overlays aligned directly onto standing-desk.glb monitors
     [
-      { x: -0.32, rotY: 0.14, tex: win11Tex },
-      { x: 0.32, rotY: -0.14, tex: toolkitTex },
+      { x: -0.31, rotY: 0.14, tex: win11Tex },
+      { x: 0.31, rotY: -0.14, tex: toolkitTex },
     ].forEach(({ x, rotY, tex }) => {
       const scrMat = new THREE.MeshStandardMaterial({
         map: tex,
         emissive: 0xffffff,
         emissiveMap: tex,
-        emissiveIntensity: 0.8,
+        emissiveIntensity: 0.85,
         roughness: 0.15,
       });
       monitorScreenMats.push(scrMat);
-      const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.31), scrMat);
-      scr.position.set(x, 1.24, -1.52);
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.33), scrMat);
+      scr.position.set(x, 1.62, -1.6);
       scr.rotation.y = rotY;
       deskGroup.add(scr);
     });
