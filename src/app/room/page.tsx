@@ -810,6 +810,7 @@ export default function RoomTourPage() {
       const size = box.getSize(new THREE.Vector3());
       const scale = 1.15 / Math.max(size.y, 0.001);
       ch.scale.setScalar(scale);
+      ch.rotation.y = Math.PI;
       const scaledBox = new THREE.Box3().setFromObject(ch);
       const center = scaledBox.getCenter(new THREE.Vector3());
       ch.position.set(-center.x, -scaledBox.min.y, -0.82 - center.z);
