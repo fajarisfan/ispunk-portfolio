@@ -566,8 +566,8 @@ export default function RoomTourPage() {
 
     // Dual Screen Overlays aligned directly onto standing-desk.glb monitors
     [
-      { x: -0.31, rotY: 0.14, tex: win11Tex },
-      { x: 0.31, rotY: -0.14, tex: toolkitTex },
+      { x: -0.34, rotY: 0.14, tex: win11Tex },
+      { x: 0.34, rotY: -0.14, tex: toolkitTex },
     ].forEach(({ x, rotY, tex }) => {
       const scrMat = new THREE.MeshStandardMaterial({
         map: tex,
@@ -577,8 +577,8 @@ export default function RoomTourPage() {
         roughness: 0.15,
       });
       monitorScreenMats.push(scrMat);
-      const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.58, 0.33), scrMat);
-      scr.position.set(x, 1.62, -1.6);
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.35), scrMat);
+      scr.position.set(x, 1.84, -1.65);
       scr.rotation.y = rotY;
       deskGroup.add(scr);
     });
@@ -680,107 +680,7 @@ export default function RoomTourPage() {
     mug.castShadow = true;
     deskGroup.add(mug);
 
-    // 3D Gaming PC Tower (CPU) with open left side + Tempered Glass so internals are clearly visible
-    const pcGroup = new THREE.Group();
-    const caseMat = new THREE.MeshStandardMaterial({ color: 0x181a1f, metalness: 0.85, roughness: 0.3 });
-    // Right wall, Top, Bottom, Back, Front bezel
-    const pcRight = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.46, 0.44), caseMat);
-    pcRight.position.set(0.11, 0, 0);
-    const pcTop = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.02, 0.44), caseMat);
-    pcTop.position.set(0, 0.22, 0);
-    const pcBottom = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.02, 0.44), caseMat);
-    pcBottom.position.set(0, -0.22, 0);
-    const pcBack = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.46, 0.02), caseMat);
-    pcBack.position.set(0, 0, -0.21);
-    const pcFront = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.46, 0.02), caseMat);
-    pcFront.position.set(0, 0, 0.21);
-    pcGroup.add(pcRight, pcTop, pcBottom, pcBack, pcFront);
-
-    // Tempered Glass Side Panel (left side facing desk)
-    const pcGlass = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.4, 0.42),
-      new THREE.MeshStandardMaterial({
-        color: 0x94a3b8,
-        transparent: true,
-        opacity: 0.18,
-        roughness: 0.08,
-        metalness: 0.2,
-      })
-    );
-    pcGlass.rotation.y = -Math.PI / 2;
-    pcGlass.position.set(-0.12, 0, 0);
-    pcGroup.add(pcGlass);
-
-    // 3 Front RGB Fans (Cyan, Magenta, Purple) with visible spinning blades
-    [0.13, 0.0, -0.13].forEach((fy, idx) => {
-      const c = idx === 0 ? 0x38bdf8 : idx === 1 ? 0xd946ef : 0xa855f7;
-      const fanMat = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.6 });
-      rgbMats.push(fanMat);
-      const fanGroup = new THREE.Group();
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.011, 8, 20), fanMat);
-      fanGroup.add(ring);
-      const bladeMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4 });
-      for (let b = 0; b < 4; b++) {
-        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.014, 0.006), bladeMat);
-        blade.rotation.z = (b * Math.PI) / 4;
-        fanGroup.add(blade);
-      }
-      fanGroup.position.set(0, fy, 0.222);
-      spinningFans.push(fanGroup);
-      pcGroup.add(fanGroup);
-    });
-
-    // Classic PC Power Button (clickable)
-    const pcPowerBtn = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.014, 0.014, 0.008, 16),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.8 })
-    );
-    pcPowerBtn.position.set(0.06, 0.232, 0.17);
-    pcPowerBtn.userData.isPcPower = true;
-    pcGroup.add(pcPowerBtn);
-
-    // Rear RGB Fan + CPU Cooler RGB + GPU + PSU Shroud
-    const rFan = new THREE.Mesh(
-      new THREE.TorusGeometry(0.045, 0.01, 8, 18),
-      new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0xa855f7, emissiveIntensity: 1.5 })
-    );
-    rFan.rotation.y = -Math.PI / 2;
-    rFan.position.set(-0.11, 0.12, -0.14);
-    pcGroup.add(rFan);
-
-    const cpuCooler = new THREE.Mesh(
-      new THREE.BoxGeometry(0.06, 0.08, 0.08),
-      new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x22d3ee, emissiveIntensity: 1.3 })
-    );
-    cpuCooler.position.set(-0.04, 0.08, -0.02);
-    pcGroup.add(cpuCooler);
-
-    const gpuCard = new THREE.Mesh(
-      new THREE.BoxGeometry(0.1, 0.03, 0.24),
-      new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.3 })
-    );
-    gpuCard.position.set(-0.03, -0.02, 0);
-    pcGroup.add(gpuCard);
-
-    const psuShroud = new THREE.Mesh(
-      new THREE.BoxGeometry(0.22, 0.1, 0.42),
-      new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.4 })
-    );
-    psuShroud.position.set(0, -0.17, 0);
-    pcGroup.add(psuShroud);
-
-    // Dual WiFi Antennas on top-back
-    [-0.04, 0.04].forEach((ax) => {
-      const ant = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.005, 0.007, 0.14, 8),
-        metalMat
-      );
-      ant.position.set(ax, 0.29, -0.18);
-      pcGroup.add(ant);
-    });
-
-    pcGroup.position.set(1.02, 1.05, -1.62);
-    deskGroup.add(pcGroup);
+    // Old procedural pcGroup removed (using /models/gaming-pc.glb only)
 
     // 3D Real-Time Digital Desk Clock
     const clockBody = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.09, 0.06), metalMat);
