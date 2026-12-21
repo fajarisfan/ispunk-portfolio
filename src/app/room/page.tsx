@@ -513,7 +513,7 @@ export default function RoomTourPage() {
             m.castShadow = true;
             m.receiveShadow = true;
             const mat = m.material as THREE.MeshStandardMaterial;
-            const n = (m.name + " " + (mat?.name || "")).toLowerCase();
+            const n = (m.name + " " + (m.parent?.name || "") + " " + (mat?.name || "")).toLowerCase();
             const mBox = new THREE.Box3().setFromObject(m);
             const mCenter = mBox.getCenter(new THREE.Vector3());
             const mSize = mBox.getSize(new THREE.Vector3());
