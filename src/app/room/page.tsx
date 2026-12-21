@@ -439,6 +439,7 @@ export default function RoomTourPage() {
 
     const toolkitTex = texLoader.load("/posters/it-toolkit.png");
     toolkitTex.colorSpace = THREE.SRGBColorSpace;
+    toolkitTex.flipY = false;
 
     // Windows 11 Desktop CanvasTexture (Bloom wallpaper + icons + centered taskbar)
     const w11Canvas = document.createElement("canvas");
@@ -483,6 +484,7 @@ export default function RoomTourPage() {
     });
     const win11Tex = new THREE.CanvasTexture(w11Canvas);
     win11Tex.colorSpace = THREE.SRGBColorSpace;
+    win11Tex.flipY = false;
 
     gltfLoader.load(
       "/models/standing-desk.glb",
@@ -602,25 +604,6 @@ export default function RoomTourPage() {
       deskGroup.add(pc);
     }, undefined, (err) => {
       console.error("Failed to load /models/gaming-pc.glb:", err);
-    });
-
-    // Dual Screen Overlays (Left: Windows 11, Right: IT-SUPPORT PRO)
-    [
-      { x: -0.38, rotY: 0.14, tex: win11Tex },
-      { x: 0.38, rotY: -0.14, tex: toolkitTex },
-    ].forEach(({ x, rotY, tex }) => {
-      const scrMat = new THREE.MeshStandardMaterial({
-        map: tex,
-        emissive: new THREE.Color(0xffffff),
-        emissiveMap: tex,
-        emissiveIntensity: 0.9,
-        roughness: 0.15,
-      });
-      monitorScreenMats.push(scrMat);
-      const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.34), scrMat);
-      scr.position.set(x, 1.74, -1.6);
-      scr.rotation.y = rotY;
-      deskGroup.add(scr);
     });
 
     scene.add(deskGroup);
