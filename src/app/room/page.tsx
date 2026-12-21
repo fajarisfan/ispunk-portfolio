@@ -508,6 +508,16 @@ export default function RoomTourPage() {
             const mSize = mBox.getSize(new THREE.Vector3());
             const isScreenByName = n.includes("screen") || n.includes("display") || n.includes("monitor");
             const isScreenByPos = mCenter.y > 1.35 && mSize.y > 0.25 && mSize.x > 0.35 && mSize.z < 0.12;
+            if (
+              n.includes("cup") ||
+              n.includes("drink") ||
+              n.includes("straw") ||
+              n.includes("soda") ||
+              n.includes("mug")
+            ) {
+              m.visible = false;
+              return;
+            }
             if (isScreenByName || isScreenByPos) {
               const scrTex = mCenter.x < 0 ? win11Tex : toolkitTex;
               const scrMat = new THREE.MeshStandardMaterial({
@@ -561,7 +571,7 @@ export default function RoomTourPage() {
       const size = box.getSize(new THREE.Vector3());
       const scale = 0.34 / Math.max(size.y, 0.001);
       pc.scale.setScalar(scale);
-      pc.rotation.y = -0.35;
+      pc.rotation.y = Math.PI - 0.35;
 
       const scaledBox = new THREE.Box3().setFromObject(pc);
       const center = scaledBox.getCenter(new THREE.Vector3());
@@ -1022,27 +1032,12 @@ export default function RoomTourPage() {
     tagObject(shelfGroup, "bookshelf");
     scene.add(shelfGroup);
 
-    // --- CONTACT DESK LAMP ---
+    // --- NIGHT MODE WARM POINT LIGHT (physical desk lamp removed) ---
     const contactGroup = new THREE.Group();
-
-    const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.04), metalMat);
-    lampBase.position.set(0.92, 0.84, -1.8);
-    const lampArm = new THREE.Mesh(new THREE.CylinderGeometry(0.015, 0.015, 0.42), metalMat);
-    lampArm.position.set(0.92, 1.05, -1.8);
-    const lampHeadMat = new THREE.MeshStandardMaterial({
-      color: 0xfef08a,
-      emissive: 0xfde047,
-      emissiveIntensity: 0.7,
-    });
-    const lampHead = new THREE.Mesh(new THREE.ConeGeometry(0.12, 0.16, 16), lampHeadMat);
-    lampHead.position.set(0.88, 1.24, -1.75);
-    lampHead.rotation.z = 0.4;
+    const lampHeadMat = new THREE.MeshStandardMaterial({ color: 0xfef08a, emissive: 0xfde047, emissiveIntensity: 0.7 });
     const lampLight = new THREE.PointLight(0xfef08a, 1.6, 3.5);
-    lampLight.position.set(0.88, 1.15, -1.72);
-    let lampOn = true;
-    lampHead.userData.isLamp = true;
-    contactGroup.add(lampBase, lampArm, lampHead, lampLight);
-    tagObject(contactGroup, "contact");
+    lampLight.position.set(0.88, 1.35, -1.72);
+    contactGroup.add(lampLight);
     scene.add(contactGroup);
 
     // --- NATURAL PLANT ---
