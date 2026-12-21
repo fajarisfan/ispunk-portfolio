@@ -457,9 +457,15 @@ export default function RoomTourPage() {
             const mat = m.material as THREE.MeshStandardMaterial;
             const n = (m.name + " " + (mat?.name || "")).toLowerCase();
             if (n.includes("screen") || n.includes("display") || n.includes("monitor")) {
-              if (mat) {
-                monitorScreenMats.push(mat);
-              }
+              const scrMat = new THREE.MeshStandardMaterial({
+                map: codeTex,
+                emissive: 0xffffff,
+                emissiveMap: codeTex,
+                emissiveIntensity: 0.75,
+                roughness: 0.2,
+              });
+              m.material = scrMat;
+              monitorScreenMats.push(scrMat);
             } else if (mat && mat.emissive && mat.emissive.getHex() !== 0) {
               rgbMats.push(mat);
             }
@@ -504,6 +510,8 @@ export default function RoomTourPage() {
       });
       tagObject(pc, "desk");
       deskGroup.add(pc);
+    }, undefined, (err) => {
+      console.error("Failed to load /models/gaming-pc.glb:", err);
     });
 
     scene.add(deskGroup);
