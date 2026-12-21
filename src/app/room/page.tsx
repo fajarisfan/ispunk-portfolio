@@ -1013,7 +1013,7 @@ export default function RoomTourPage() {
         new THREE.TubeGeometry(curve, 48, 0.005, 8, false),
         new THREE.MeshStandardMaterial({ color, roughness: 0.5 })
       );
-      rackGroup.add(mesh);
+      scene.add(mesh);
     };
     makeCable(
       [
