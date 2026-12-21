@@ -113,16 +113,26 @@ export default function RoomTourPage() {
   const [installedParts, setInstalledParts] = useState<string[]>([]);
   const [isNight, setIsNight] = useState(false);
   const [serverPower, setServerPower] = useState<"on" | "off" | "booting">("on");
+  const [pcPower, setPcPower] = useState(true);
+  const [rgbOn, setRgbOn] = useState(true);
   const [autoTour, setAutoTour] = useState(false);
   const [avatarError, setAvatarError] = useState(false);
   const [timeStr, setTimeStr] = useState("00:00:00");
   const isNightRef = useRef(false);
+  const pcPowerRef = useRef(true);
+  const rgbOnRef = useRef(true);
   const serverPowerRef = useRef<"on" | "off" | "booting">("on");
   const bootStartRef = useRef(0);
 
   useEffect(() => {
     isNightRef.current = isNight;
   }, [isNight]);
+  useEffect(() => {
+    pcPowerRef.current = pcPower;
+  }, [pcPower]);
+  useEffect(() => {
+    rgbOnRef.current = rgbOn;
+  }, [rgbOn]);
 
   useEffect(() => {
     if (!autoTour) return;
@@ -473,21 +483,25 @@ export default function RoomTourPage() {
       deskGroup.add(cone);
     });
 
-    [
-      [-1.1, 0.39, -1.95],
-      [1.1, 0.39, -1.95],
-      [-1.1, 0.39, -1.25],
-      [1.1, 0.39, -1.25],
-    ].forEach(([x, y, z]) => {
-      const leg = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.78, 0.06), metalMat);
-      leg.position.set(x, y, z);
-      leg.castShadow = true;
-      deskGroup.add(leg);
+    // T-Leg Steel Frame + Thin Under-Desk Drawer
+    [-1.08, 1.08].forEach((lx) => {
+      const post = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.74, 0.08), metalMat);
+      post.position.set(lx, 0.39, -1.6);
+      post.castShadow = true;
+      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 0.78), metalMat);
+      foot.position.set(lx, 0.02, -1.6);
+      foot.castShadow = true;
+      deskGroup.add(post, foot);
     });
+    const drawer = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.09, 0.44), metalMat);
+    drawer.position.set(-0.72, 0.7, -1.55);
+    drawer.castShadow = true;
+    deskGroup.add(drawer);
 
-    // Collect RGB materials & spinning fans for Night Mode boost & animation
+    // Collect RGB materials, monitor screens & spinning fans
     const rgbMats: THREE.MeshStandardMaterial[] = [];
     const spinningFans: THREE.Object3D[] = [];
+    const monitorScreenMats: THREE.MeshStandardMaterial[] = [];
 
     // Curved black cables from peripherals to back of PC case
     const makeDeskCable = (pts: THREE.Vector3[]) => {
@@ -589,16 +603,15 @@ export default function RoomTourPage() {
         tex = makeMonitorTexture(type);
       }
       tex.colorSpace = THREE.SRGBColorSpace;
-      const screen = new THREE.Mesh(
-        new THREE.PlaneGeometry(0.8, 0.44),
-        new THREE.MeshStandardMaterial({
-          map: tex,
-          emissive: 0xffffff,
-          emissiveMap: tex,
-          emissiveIntensity: 0.55,
-          roughness: 0.2,
-        })
-      );
+      const scrMat = new THREE.MeshStandardMaterial({
+        map: tex,
+        emissive: 0xffffff,
+        emissiveMap: tex,
+        emissiveIntensity: 0.55,
+        roughness: 0.2,
+      });
+      monitorScreenMats.push(scrMat);
+      const screen = new THREE.Mesh(new THREE.PlaneGeometry(0.8, 0.44), scrMat);
       screen.position.set(0, 0.36, 0.015);
       mGroup.add(frame, screen);
       mGroup.position.set(x, 0.82, -1.84);
@@ -677,40 +690,48 @@ export default function RoomTourPage() {
     mug.castShadow = true;
     deskGroup.add(mug);
 
-    // 3D Gaming PC Tower (CPU) with Tempered Glass, Dual Front RGB Fans, GPU, PSU Shroud & WiFi Antennas
+    // 3D Gaming PC Tower (CPU) with open left side + Tempered Glass so internals are clearly visible
     const pcGroup = new THREE.Group();
-    const pcCase = new THREE.Mesh(
-      new THREE.BoxGeometry(0.24, 0.46, 0.44),
-      new THREE.MeshStandardMaterial({ color: 0x181a1f, metalness: 0.85, roughness: 0.3 })
-    );
-    pcCase.castShadow = true;
-    pcGroup.add(pcCase);
+    const caseMat = new THREE.MeshStandardMaterial({ color: 0x181a1f, metalness: 0.85, roughness: 0.3 });
+    // Right wall, Top, Bottom, Back, Front bezel
+    const pcRight = new THREE.Mesh(new THREE.BoxGeometry(0.02, 0.46, 0.44), caseMat);
+    pcRight.position.set(0.11, 0, 0);
+    const pcTop = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.02, 0.44), caseMat);
+    pcTop.position.set(0, 0.22, 0);
+    const pcBottom = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.02, 0.44), caseMat);
+    pcBottom.position.set(0, -0.22, 0);
+    const pcBack = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.46, 0.02), caseMat);
+    pcBack.position.set(0, 0, -0.21);
+    const pcFront = new THREE.Mesh(new THREE.BoxGeometry(0.24, 0.46, 0.02), caseMat);
+    pcFront.position.set(0, 0, 0.21);
+    pcGroup.add(pcRight, pcTop, pcBottom, pcBack, pcFront);
 
     // Tempered Glass Side Panel (left side facing desk)
     const pcGlass = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.38, 0.38),
-      new THREE.MeshPhysicalMaterial({
-        color: 0x0f172a,
-        transmission: 0.82,
-        roughness: 0.08,
+      new THREE.PlaneGeometry(0.4, 0.42),
+      new THREE.MeshStandardMaterial({
+        color: 0x94a3b8,
         transparent: true,
+        opacity: 0.18,
+        roughness: 0.08,
+        metalness: 0.2,
       })
     );
     pcGlass.rotation.y = -Math.PI / 2;
-    pcGlass.position.set(-0.122, 0.02, 0);
+    pcGlass.position.set(-0.12, 0, 0);
     pcGroup.add(pcGlass);
 
-    // 2 Front RGB Fans (Cyan & Magenta) with visible spinning blades
-    [0.1, -0.06].forEach((fy, idx) => {
-      const c = idx === 0 ? 0x38bdf8 : 0xd946ef;
+    // 3 Front RGB Fans (Cyan, Magenta, Purple) with visible spinning blades
+    [0.13, 0.0, -0.13].forEach((fy, idx) => {
+      const c = idx === 0 ? 0x38bdf8 : idx === 1 ? 0xd946ef : 0xa855f7;
       const fanMat = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.6 });
       rgbMats.push(fanMat);
       const fanGroup = new THREE.Group();
-      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.012, 8, 20), fanMat);
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.052, 0.011, 8, 20), fanMat);
       fanGroup.add(ring);
       const bladeMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4 });
       for (let b = 0; b < 4; b++) {
-        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.015, 0.006), bladeMat);
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.085, 0.014, 0.006), bladeMat);
         blade.rotation.z = (b * Math.PI) / 4;
         fanGroup.add(blade);
       }
@@ -719,12 +740,13 @@ export default function RoomTourPage() {
       pcGroup.add(fanGroup);
     });
 
-    // Classic PC Power Button (top-front edge)
+    // Classic PC Power Button (clickable)
     const pcPowerBtn = new THREE.Mesh(
       new THREE.CylinderGeometry(0.014, 0.014, 0.008, 16),
       new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.8 })
     );
     pcPowerBtn.position.set(0.06, 0.232, 0.17);
+    pcPowerBtn.userData.isPcPower = true;
     pcGroup.add(pcPowerBtn);
 
     // Rear RGB Fan + CPU Cooler RGB + GPU + PSU Shroud
@@ -820,21 +842,35 @@ export default function RoomTourPage() {
     const chairMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.8 });
     const meshBackMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.65, metalness: 0.2 });
 
-    // Cushioned seat
-    const seat = new THREE.Mesh(new THREE.BoxGeometry(0.54, 0.09, 0.52), chairMat);
-    seat.position.set(0, 0.48, -0.82);
+    // Beveled Ergonomic Seat & Curved Mesh Backrest
+    const seatShape = new THREE.Shape();
+    seatShape.moveTo(-0.25, -0.22);
+    seatShape.lineTo(0.25, -0.22);
+    seatShape.lineTo(0.27, 0.22);
+    seatShape.lineTo(-0.27, 0.22);
+    seatShape.closePath();
+    const seatGeo = new THREE.ExtrudeGeometry(seatShape, { depth: 0.06, bevelEnabled: true, bevelThickness: 0.02, bevelSize: 0.02, bevelSegments: 3 });
+    seatGeo.rotateX(Math.PI / 2);
+    const seat = new THREE.Mesh(seatGeo, chairMat);
+    seat.position.set(0, 0.51, -0.82);
     seat.castShadow = true;
     chairGroup.add(seat);
 
-    // Curved mesh backrest + headrest
-    const back = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.58, 0.06), meshBackMat);
-    back.position.set(0, 0.82, -0.58);
+    // Curved mesh backrest + lumbar pillow + curved headrest
+    const back = new THREE.Mesh(new THREE.BoxGeometry(0.48, 0.58, 0.05), meshBackMat);
+    back.position.set(0, 0.84, -0.58);
     back.rotation.x = 0.08;
     back.castShadow = true;
     chairGroup.add(back);
 
-    const headrest = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.14, 0.06), chairMat);
+    const lumbar = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.05, 0.36, 12), chairMat);
+    lumbar.rotation.z = Math.PI / 2;
+    lumbar.position.set(0, 0.66, -0.62);
+    chairGroup.add(lumbar);
+
+    const headrest = new THREE.Mesh(new THREE.BoxGeometry(0.28, 0.13, 0.05), chairMat);
     headrest.position.set(0, 1.2, -0.56);
+    headrest.rotation.x = -0.1;
     headrest.castShadow = true;
     chairGroup.add(headrest);
 
@@ -1182,6 +1218,8 @@ export default function RoomTourPage() {
           setIsNight((prev) => !prev);
         } else if (hits.length > 0 && hits[0].object.userData.isServerPower) {
           toggleServerPower();
+        } else if (hits.length > 0 && hits[0].object.userData.isPcPower) {
+          setPcPower((prev) => !prev);
         }
         const hit = getHitHotspot(e.clientX, e.clientY);
         if (hit) focusHotspot(hit);
@@ -1227,11 +1265,19 @@ export default function RoomTourPage() {
       }
 
       const t = performance.now() * 0.005;
-      spinningFans.forEach((fan) => {
-        fan.rotation.z += 0.08;
-      });
+      const pcOn = pcPowerRef.current;
+      const rgbActive = pcOn && rgbOnRef.current;
+      if (pcOn) {
+        spinningFans.forEach((fan) => {
+          fan.rotation.z += 0.08;
+        });
+      }
       rgbMats.forEach((mat) => {
-        mat.emissiveIntensity = isNightRef.current ? 2.2 : 1.4;
+        mat.emissiveIntensity = rgbActive ? (isNightRef.current ? 2.2 : 1.4) : 0;
+      });
+      monitorScreenMats.forEach((mat) => {
+        mat.emissiveIntensity = pcOn ? 0.55 : 0;
+        mat.color.setHex(pcOn ? 0xffffff : 0x050505);
       });
       if (serverPowerRef.current === "off") {
         serverLeds.forEach((mat) => {
@@ -1620,6 +1666,40 @@ export default function RoomTourPage() {
             ))}
             {activeInfo.id === "desk" && (
               <>
+                <div style={{ display: "flex", gap: 6 }}>
+                  <button
+                    onClick={() => setPcPower((prev) => !prev)}
+                    style={{
+                      flex: 1,
+                      padding: "9px 8px",
+                      borderRadius: 10,
+                      border: "none",
+                      background: pcPower ? "#16a34a" : "#dc2626",
+                      color: "#ffffff",
+                      fontSize: 11,
+                      fontWeight: 700,
+                      cursor: "pointer",
+                    }}
+                  >
+                    ⏻ PC Power: {pcPower ? "ON" : "OFF"}
+                  </button>
+                  <button
+                    onClick={() => setRgbOn((prev) => !prev)}
+                    style={{
+                      flex: 1,
+                      padding: "9px 8px",
+                      borderRadius: 10,
+                      border: "none",
+                      background: rgbOn ? "#9333ea" : "#475569",
+                      color: "#ffffff",
+                      fontSize: 11,
+                      fontWeight: 700,
+                      cursor: "pointer",
+                    }}
+                  >
+                    💡 RGB: {rgbOn ? "ON" : "OFF"}
+                  </button>
+                </div>
                 <button
                   onClick={() => setShowFpkSim(true)}
                   style={{
