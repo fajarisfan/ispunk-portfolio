@@ -431,6 +431,7 @@ export default function RoomTourPage() {
     const deskGroup = new THREE.Group();
     const metalMat = new THREE.MeshStandardMaterial({ color: 0x181a1f, roughness: 0.35, metalness: 0.8 });
     const rgbMats: THREE.MeshStandardMaterial[] = [];
+    const kbRgbMats: THREE.MeshStandardMaterial[] = [];
     const spinningFans: THREE.Object3D[] = [];
     const monitorScreenMats: THREE.MeshStandardMaterial[] = [];
     let deskSurfaceY = 0.96;
@@ -540,10 +541,10 @@ export default function RoomTourPage() {
                 roughness: 0.4,
               });
               m.material = kbMat;
-              rgbMats.push(kbMat);
+              kbRgbMats.push(kbMat);
               return;
             }
-            if (mat?.name === "Screen" || isScreenByName || isScreenByPos) {
+            if ((mat?.name === "Screen" || isScreenByName || isScreenByPos) && mCenter.y > 1.35) {
               m.geometry.computeBoundingBox();
               const gb = m.geometry.boundingBox!;
               const pos = m.geometry.attributes.position;
@@ -1330,6 +1331,14 @@ export default function RoomTourPage() {
       }
       rgbMats.forEach((mat) => {
         mat.emissiveIntensity = rgbActive ? (isNightRef.current ? 2.2 : 1.4) : 0;
+      });
+      kbRgbMats.forEach((mat, idx) => {
+        if (rgbActive) {
+          mat.emissive.setHSL(((t * 0.12 + idx * 0.03) % 1), 0.9, 0.5);
+          mat.emissiveIntensity = isNightRef.current ? 1.4 : 0.7;
+        } else {
+          mat.emissiveIntensity = 0;
+        }
       });
       monitorScreenMats.forEach((mat) => {
         mat.emissiveIntensity = pcOn ? 0.9 : 0;
