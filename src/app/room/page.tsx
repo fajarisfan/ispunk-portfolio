@@ -343,21 +343,23 @@ export default function RoomTourPage() {
     scene.add(leftWall);
 
     // Realistic Window on left wall with mullions & dynamic Day/Night sky
+    const oldWindowGroup = new THREE.Group();
     const windowFrame = new THREE.Mesh(
       new THREE.BoxGeometry(0.16, 1.4, 1.8),
       new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 })
     );
     windowFrame.position.set(-3.12, 1.8, 0.4);
-    scene.add(windowFrame);
+    oldWindowGroup.add(windowFrame);
 
     // Window mullions (crossbars)
     const mullionMat = new THREE.MeshStandardMaterial({ color: 0x1e293b, roughness: 0.5 });
     const vMullion = new THREE.Mesh(new THREE.BoxGeometry(0.19, 1.32, 0.04), mullionMat);
     vMullion.position.set(-3.12, 1.8, 0.4);
-    scene.add(vMullion);
+    oldWindowGroup.add(vMullion);
     const hMullion = new THREE.Mesh(new THREE.BoxGeometry(0.19, 0.04, 1.72), mullionMat);
     hMullion.position.set(-3.12, 1.8, 0.4);
-    scene.add(hMullion);
+    oldWindowGroup.add(hMullion);
+    scene.add(oldWindowGroup);
 
     const skyCanvas = document.createElement("canvas");
     skyCanvas.width = 256;
@@ -1069,21 +1071,22 @@ export default function RoomTourPage() {
     contactGroup.add(lampLight);
     scene.add(contactGroup);
 
-    // --- NATURAL PLANT ---
+    // --- NATURAL PLANT (with /models/flower.glb override) ---
+    const oldPlantGroup = new THREE.Group();
     const pot = new THREE.Mesh(
       new THREE.CylinderGeometry(0.18, 0.14, 0.32, 20),
       new THREE.MeshStandardMaterial({ color: 0xf1f5f9, roughness: 0.35 })
     );
     pot.position.set(-2.5, 0.16, 1.2);
     pot.castShadow = true;
-    scene.add(pot);
+    oldPlantGroup.add(pot);
 
     const soil = new THREE.Mesh(
       new THREE.CylinderGeometry(0.16, 0.16, 0.02, 16),
       new THREE.MeshStandardMaterial({ color: 0x3f2e21, roughness: 0.95 })
     );
     soil.position.set(-2.5, 0.31, 1.2);
-    scene.add(soil);
+    oldPlantGroup.add(soil);
 
     const leafMat = new THREE.MeshStandardMaterial({ color: 0x15803d, roughness: 0.65, side: THREE.DoubleSide });
     for (let l = 0; l < 7; l++) {
@@ -1092,7 +1095,7 @@ export default function RoomTourPage() {
       stem.position.set(-2.5 + Math.sin(angle) * 0.06, 0.42, 1.2 + Math.cos(angle) * 0.06);
       stem.rotation.z = -Math.sin(angle) * 0.35;
       stem.rotation.x = Math.cos(angle) * 0.35;
-      scene.add(stem);
+      oldPlantGroup.add(stem);
 
       const leaf = new THREE.Mesh(new THREE.SphereGeometry(0.09, 10, 8), leafMat);
       leaf.scale.set(0.6, 1.5, 0.18);
@@ -1100,8 +1103,43 @@ export default function RoomTourPage() {
       leaf.rotation.y = angle;
       leaf.rotation.x = 0.5;
       leaf.castShadow = true;
-      scene.add(leaf);
+      oldPlantGroup.add(leaf);
     }
+    scene.add(oldPlantGroup);
+
+    // Load /models/window.glb & /models/flower.glb
+    gltfLoader.load("/models/window.glb", (gltf) => {
+      const win = gltf.scene;
+      const box = new THREE.Box3().setFromObject(win);
+      const size = box.getSize(new THREE.Vector3());
+      const scale = 1.4 / Math.max(size.y, 0.001);
+      win.scale.setScalar(scale);
+      win.rotation.y = Math.PI / 2;
+      const scaledBox = new THREE.Box3().setFromObject(win);
+      const center = scaledBox.getCenter(new THREE.Vector3());
+      win.position.set(-3.08 - center.x, 1.8 - center.y, 0.4 - center.z);
+      oldWindowGroup.visible = false;
+      scene.add(win);
+    });
+
+    gltfLoader.load("/models/flower.glb", (gltf) => {
+      const fl = gltf.scene;
+      const box = new THREE.Box3().setFromObject(fl);
+      const size = box.getSize(new THREE.Vector3());
+      const scale = 0.65 / Math.max(size.y, 0.001);
+      fl.scale.setScalar(scale);
+      const scaledBox = new THREE.Box3().setFromObject(fl);
+      const center = scaledBox.getCenter(new THREE.Vector3());
+      fl.position.set(-2.5 - center.x, -scaledBox.min.y, 1.2 - center.z);
+      fl.traverse((c) => {
+        if ((c as THREE.Mesh).isMesh) {
+          c.castShadow = true;
+          c.receiveShadow = true;
+        }
+      });
+      oldPlantGroup.visible = false;
+      scene.add(fl);
+    });
 
     // --- RAYCASTER FOR CLICK & HOVER ---
     const raycaster = new THREE.Raycaster();
