@@ -606,8 +606,8 @@ export default function RoomTourPage() {
 
     // Dual Screen Overlays (Left: Windows 11, Right: IT-SUPPORT PRO)
     [
-      { x: -0.34, rotY: 0.14, tex: win11Tex },
-      { x: 0.34, rotY: -0.14, tex: toolkitTex },
+      { x: -0.38, rotY: 0.14, tex: win11Tex },
+      { x: 0.38, rotY: -0.14, tex: toolkitTex },
     ].forEach(({ x, rotY, tex }) => {
       const scrMat = new THREE.MeshStandardMaterial({
         map: tex,
@@ -617,8 +617,8 @@ export default function RoomTourPage() {
         roughness: 0.15,
       });
       monitorScreenMats.push(scrMat);
-      const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.35), scrMat);
-      scr.position.set(x, 1.84, -1.6);
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.64, 0.34), scrMat);
+      scr.position.set(x, 1.74, -1.6);
       scr.rotation.y = rotY;
       deskGroup.add(scr);
     });
