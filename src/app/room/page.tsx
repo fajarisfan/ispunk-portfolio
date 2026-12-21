@@ -514,62 +514,13 @@ export default function RoomTourPage() {
       new THREE.Vector3(0.95, 0.86, -1.82),
     ]);
 
-    // Large Central Gaming Monitor with Wide V-Stand
-    const monGroup = new THREE.Group();
-    const monNeck = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.28, 0.05), metalMat);
-    monNeck.position.set(-0.1, 0.96, -1.84);
-    monGroup.add(monNeck);
-    [-0.18, 0.18].forEach((fx) => {
-      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.32, 0.02, 0.05), metalMat);
-      foot.position.set(-0.1 + fx * 0.55, 0.83, -1.76);
-      foot.rotation.y = fx > 0 ? -0.45 : 0.45;
-      monGroup.add(foot);
-    });
-
-    const monFrame = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.64, 0.03), metalMat);
-    monFrame.position.set(-0.1, 1.24, -1.8);
-    monFrame.castShadow = true;
-    monGroup.add(monFrame);
-
-    const monCanvas = document.createElement("canvas");
-    monCanvas.width = 512;
-    monCanvas.height = 288;
-    const mCtx = monCanvas.getContext("2d")!;
-    const mGrad = mCtx.createLinearGradient(0, 0, 0, 288);
-    mGrad.addColorStop(0, "#020617");
-    mGrad.addColorStop(0.6, "#0f172a");
-    mGrad.addColorStop(1, "#1e1b4b");
-    mCtx.fillStyle = mGrad;
-    mCtx.fillRect(0, 0, 512, 288);
-    // Road & neon reflections + sports car silhouette
-    mCtx.fillStyle = "rgba(239,68,68,0.35)";
-    mCtx.fillRect(140, 210, 230, 78);
-    mCtx.fillStyle = "#09090b";
-    mCtx.beginPath();
-    mCtx.ellipse(256, 190, 95, 28, 0, 0, Math.PI * 2);
-    mCtx.fill();
-    mCtx.fillStyle = "#ef4444";
-    mCtx.fillRect(190, 184, 34, 8);
-    mCtx.fillRect(288, 184, 34, 8);
-    mCtx.fillStyle = "#38bdf8";
-    mCtx.font = "bold 14px monospace";
-    mCtx.fillText("ISFAN // WORKSTATION & PROJECTS", 20, 28);
-    const monTex = new THREE.CanvasTexture(monCanvas);
-    monTex.colorSpace = THREE.SRGBColorSpace;
-
-    const monScreen = new THREE.Mesh(
-      new THREE.PlaneGeometry(1.13, 0.59),
-      new THREE.MeshStandardMaterial({
-        map: monTex,
-        emissive: 0xffffff,
-        emissiveMap: monTex,
-        emissiveIntensity: 0.75,
-        roughness: 0.15,
-      })
-    );
-    monScreen.position.set(-0.1, 1.24, -1.783);
-    monGroup.add(monScreen);
-    deskGroup.add(monGroup);
+    // Dual Monitor Arm (center pole + arms)
+    const armPole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.52, 16), metalMat);
+    armPole.position.set(0, 1.06, -1.98);
+    deskGroup.add(armPole);
+    const armBar = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.03, 0.03), metalMat);
+    armBar.position.set(0, 1.18, -1.92);
+    deskGroup.add(armBar);
 
     // Dual Monitors with CanvasTexture UI
     const makeMonitorTexture = (type: "fpk" | "toolkit") => {
