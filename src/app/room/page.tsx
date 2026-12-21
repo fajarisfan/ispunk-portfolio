@@ -456,15 +456,9 @@ export default function RoomTourPage() {
             const mat = m.material as THREE.MeshStandardMaterial;
             const n = (m.name + " " + (mat?.name || "")).toLowerCase();
             if (n.includes("screen") || n.includes("display") || n.includes("monitor")) {
-              const scrMat = new THREE.MeshStandardMaterial({
-                map: codeTex,
-                emissive: 0xffffff,
-                emissiveMap: codeTex,
-                emissiveIntensity: 0.65,
-                roughness: 0.2,
-              });
-              m.material = scrMat;
-              monitorScreenMats.push(scrMat);
+              if (mat) {
+                monitorScreenMats.push(mat);
+              }
             } else if (mat && mat.emissive && mat.emissive.getHex() !== 0) {
               rgbMats.push(mat);
             }
@@ -494,7 +488,7 @@ export default function RoomTourPage() {
 
       const scaledBox = new THREE.Box3().setFromObject(pc);
       const center = scaledBox.getCenter(new THREE.Vector3());
-      pc.position.set(0.92 - center.x, 0.78 - scaledBox.min.y, -1.58 - center.z);
+      pc.position.set(0.95 - center.x, 0.76 - scaledBox.min.y, -1.55 - center.z);
 
       pc.traverse((child) => {
         if ((child as THREE.Mesh).isMesh) {
