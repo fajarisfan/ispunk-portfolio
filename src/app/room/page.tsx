@@ -438,14 +438,40 @@ export default function RoomTourPage() {
     deskTop.receiveShadow = true;
     deskGroup.add(deskTop);
 
-    // Wide dark desk mat
+    // Wide dark gaming desk mat with purple/violet accent border
     const deskMat = new THREE.Mesh(
       new THREE.BoxGeometry(1.15, 0.01, 0.46),
-      new THREE.MeshStandardMaterial({ color: 0x111827, roughness: 0.9 })
+      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 })
     );
     deskMat.position.set(0.05, 0.825, -1.45);
     deskMat.receiveShadow = true;
     deskGroup.add(deskMat);
+
+    const matGlow = new THREE.Mesh(
+      new THREE.BoxGeometry(1.17, 0.006, 0.48),
+      new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0xa855f7, emissiveIntensity: 0.9 })
+    );
+    matGlow.position.set(0.05, 0.822, -1.45);
+    deskGroup.add(matGlow);
+
+    // 2 Desktop Speakers with Red Cones (left & right of monitors)
+    [-0.92, 0.78].forEach((sx) => {
+      const spk = new THREE.Mesh(
+        new THREE.BoxGeometry(0.11, 0.18, 0.11),
+        new THREE.MeshStandardMaterial({ color: 0x181a1f, roughness: 0.5 })
+      );
+      spk.position.set(sx, 0.91, -1.78);
+      spk.castShadow = true;
+      deskGroup.add(spk);
+
+      const cone = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.032, 0.032, 0.01, 16),
+        new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 })
+      );
+      cone.rotation.x = Math.PI / 2;
+      cone.position.set(sx, 0.91, -1.723);
+      deskGroup.add(cone);
+    });
 
     [
       [-1.1, 0.39, -1.95],
@@ -597,35 +623,82 @@ export default function RoomTourPage() {
     mug.castShadow = true;
     deskGroup.add(mug);
 
-    // 3D PC Tower (CPU) with Tempered Glass & RGB Fan on Desk
+    // 3D Gaming PC Tower (CPU) with Tempered Glass, Dual Front RGB Fans, GPU, PSU Shroud & WiFi Antennas
+    const pcGroup = new THREE.Group();
     const pcCase = new THREE.Mesh(
       new THREE.BoxGeometry(0.24, 0.46, 0.44),
-      new THREE.MeshStandardMaterial({ color: 0x181a1f, metalness: 0.8, roughness: 0.35 })
+      new THREE.MeshStandardMaterial({ color: 0x181a1f, metalness: 0.85, roughness: 0.3 })
     );
-    pcCase.position.set(1.02, 1.05, -1.62);
     pcCase.castShadow = true;
-    deskGroup.add(pcCase);
+    pcGroup.add(pcCase);
 
+    // Tempered Glass Side Panel (left side facing desk)
     const pcGlass = new THREE.Mesh(
-      new THREE.PlaneGeometry(0.36, 0.38),
+      new THREE.PlaneGeometry(0.38, 0.38),
       new THREE.MeshPhysicalMaterial({
         color: 0x0f172a,
-        transmission: 0.75,
-        roughness: 0.1,
+        transmission: 0.82,
+        roughness: 0.08,
         transparent: true,
       })
     );
     pcGlass.rotation.y = -Math.PI / 2;
-    pcGlass.position.set(0.898, 1.05, -1.62);
-    deskGroup.add(pcGlass);
+    pcGlass.position.set(-0.122, 0.02, 0);
+    pcGroup.add(pcGlass);
 
-    const pcFan = new THREE.Mesh(
-      new THREE.TorusGeometry(0.06, 0.012, 8, 20),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.4 })
+    // 2 Front RGB Fans (Cyan & Magenta)
+    [0.1, -0.06].forEach((fy, idx) => {
+      const c = idx === 0 ? 0x38bdf8 : 0xd946ef;
+      const fFan = new THREE.Mesh(
+        new THREE.TorusGeometry(0.055, 0.012, 8, 20),
+        new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.6 })
+      );
+      fFan.position.set(0, fy, 0.222);
+      pcGroup.add(fFan);
+    });
+
+    // Rear RGB Fan + CPU Cooler RGB + GPU + PSU Shroud
+    const rFan = new THREE.Mesh(
+      new THREE.TorusGeometry(0.045, 0.01, 8, 18),
+      new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0xa855f7, emissiveIntensity: 1.5 })
     );
-    pcFan.rotation.y = -Math.PI / 2;
-    pcFan.position.set(0.905, 1.12, -1.62);
-    deskGroup.add(pcFan);
+    rFan.rotation.y = -Math.PI / 2;
+    rFan.position.set(-0.11, 0.12, -0.14);
+    pcGroup.add(rFan);
+
+    const cpuCooler = new THREE.Mesh(
+      new THREE.BoxGeometry(0.06, 0.08, 0.08),
+      new THREE.MeshStandardMaterial({ color: 0x22d3ee, emissive: 0x22d3ee, emissiveIntensity: 1.3 })
+    );
+    cpuCooler.position.set(-0.04, 0.08, -0.02);
+    pcGroup.add(cpuCooler);
+
+    const gpuCard = new THREE.Mesh(
+      new THREE.BoxGeometry(0.1, 0.03, 0.24),
+      new THREE.MeshStandardMaterial({ color: 0x334155, metalness: 0.7, roughness: 0.3 })
+    );
+    gpuCard.position.set(-0.03, -0.02, 0);
+    pcGroup.add(gpuCard);
+
+    const psuShroud = new THREE.Mesh(
+      new THREE.BoxGeometry(0.22, 0.1, 0.42),
+      new THREE.MeshStandardMaterial({ color: 0x991b1b, roughness: 0.4 })
+    );
+    psuShroud.position.set(0, -0.17, 0);
+    pcGroup.add(psuShroud);
+
+    // Dual WiFi Antennas on top-back
+    [-0.04, 0.04].forEach((ax) => {
+      const ant = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.005, 0.007, 0.14, 8),
+        metalMat
+      );
+      ant.position.set(ax, 0.29, -0.18);
+      pcGroup.add(ant);
+    });
+
+    pcGroup.position.set(1.02, 1.05, -1.62);
+    deskGroup.add(pcGroup);
 
     // 3D Real-Time Digital Desk Clock
     const clockBody = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.09, 0.06), metalMat);
