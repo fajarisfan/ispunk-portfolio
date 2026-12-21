@@ -5,6 +5,7 @@ import Link from "next/link";
 import * as THREE from "three";
 import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { RoomEnvironment } from "three/examples/jsm/environments/RoomEnvironment.js";
+import { GLTFLoader } from "three/examples/jsm/loaders/GLTFLoader.js";
 
 type HotspotId = "desk" | "rack" | "bookshelf" | "contact";
 
@@ -423,118 +424,93 @@ export default function RoomTourPage() {
     // Framed Arsenal Poster on left wall
     makeImagePoster("/posters/arsenal.jpg", 0.58, 0.78, -3.07, 1.85, -0.68, Math.PI / 2);
 
-    // --- DESK & DUAL MONITORS (Projects) ---
+    // --- GLTF WORKSTATION (/models/standing-desk.glb & /models/gaming-pc.glb) ---
+    const gltfLoader = new GLTFLoader();
     const deskGroup = new THREE.Group();
-
-    // Procedural light oak wood grain texture
-    const woodCanvas = document.createElement("canvas");
-    woodCanvas.width = 512;
-    woodCanvas.height = 512;
-    const wCtx = woodCanvas.getContext("2d")!;
-    wCtx.fillStyle = "#d6b384";
-    wCtx.fillRect(0, 0, 512, 512);
-    for (let i = 0; i < 160; i++) {
-      wCtx.fillStyle = i % 2 === 0 ? "rgba(160,115,65,0.12)" : "rgba(245,222,185,0.14)";
-      wCtx.fillRect(0, (i * 512) / 160, 512, 2 + (i % 3));
-    }
-    const woodTex = new THREE.CanvasTexture(woodCanvas);
-    woodTex.colorSpace = THREE.SRGBColorSpace;
-    const woodMat = new THREE.MeshStandardMaterial({ map: woodTex, roughness: 0.45, metalness: 0.05 });
     const metalMat = new THREE.MeshStandardMaterial({ color: 0x181a1f, roughness: 0.35, metalness: 0.8 });
-
-    const deskTop = new THREE.Mesh(new THREE.BoxGeometry(2.4, 0.08, 1.0), woodMat);
-    deskTop.position.set(0, 0.78, -1.6);
-    deskTop.castShadow = true;
-    deskTop.receiveShadow = true;
-    deskGroup.add(deskTop);
-
-    // Wide dark gaming desk mat with purple/violet accent border
-    const deskMat = new THREE.Mesh(
-      new THREE.BoxGeometry(1.15, 0.01, 0.46),
-      new THREE.MeshStandardMaterial({ color: 0x0f172a, roughness: 0.9 })
-    );
-    deskMat.position.set(0.05, 0.825, -1.45);
-    deskMat.receiveShadow = true;
-    deskGroup.add(deskMat);
-
-    const matGlow = new THREE.Mesh(
-      new THREE.BoxGeometry(1.17, 0.006, 0.48),
-      new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0xa855f7, emissiveIntensity: 0.9 })
-    );
-    matGlow.position.set(0.05, 0.822, -1.45);
-    deskGroup.add(matGlow);
-
-    // 2 Desktop Speakers with Red Cones (left & right of monitors)
-    [-0.92, 0.78].forEach((sx) => {
-      const spk = new THREE.Mesh(
-        new THREE.BoxGeometry(0.11, 0.18, 0.11),
-        new THREE.MeshStandardMaterial({ color: 0x181a1f, roughness: 0.5 })
-      );
-      spk.position.set(sx, 0.91, -1.78);
-      spk.castShadow = true;
-      deskGroup.add(spk);
-
-      const cone = new THREE.Mesh(
-        new THREE.CylinderGeometry(0.032, 0.032, 0.01, 16),
-        new THREE.MeshStandardMaterial({ color: 0xdc2626, roughness: 0.4 })
-      );
-      cone.rotation.x = Math.PI / 2;
-      cone.position.set(sx, 0.91, -1.723);
-      deskGroup.add(cone);
-    });
-
-    // T-Leg Steel Frame + Thin Under-Desk Drawer
-    [-1.08, 1.08].forEach((lx) => {
-      const post = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.74, 0.08), metalMat);
-      post.position.set(lx, 0.39, -1.6);
-      post.castShadow = true;
-      const foot = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.04, 0.78), metalMat);
-      foot.position.set(lx, 0.02, -1.6);
-      foot.castShadow = true;
-      deskGroup.add(post, foot);
-    });
-    const drawer = new THREE.Mesh(new THREE.BoxGeometry(0.58, 0.09, 0.44), metalMat);
-    drawer.position.set(-0.72, 0.7, -1.55);
-    drawer.castShadow = true;
-    deskGroup.add(drawer);
-
-    // Collect RGB materials, monitor screens & spinning fans
     const rgbMats: THREE.MeshStandardMaterial[] = [];
     const spinningFans: THREE.Object3D[] = [];
     const monitorScreenMats: THREE.MeshStandardMaterial[] = [];
 
-    // Curved black cables from peripherals to back of PC case
-    const makeDeskCable = (pts: THREE.Vector3[]) => {
-      const curve = new THREE.CatmullRomCurve3(pts);
-      const mesh = new THREE.Mesh(
-        new THREE.TubeGeometry(curve, 16, 0.005, 6, false),
-        new THREE.MeshStandardMaterial({ color: 0x09090b, roughness: 0.7 })
-      );
-      deskGroup.add(mesh);
-    };
-    makeDeskCable([
-      new THREE.Vector3(-0.1, 0.9, -1.78),
-      new THREE.Vector3(0.4, 0.84, -1.85),
-      new THREE.Vector3(0.95, 0.92, -1.84),
-    ]);
-    makeDeskCable([
-      new THREE.Vector3(-0.08, 0.84, -1.52),
-      new THREE.Vector3(0.3, 0.835, -1.72),
-      new THREE.Vector3(0.95, 0.88, -1.82),
-    ]);
-    makeDeskCable([
-      new THREE.Vector3(0.36, 0.84, -1.5),
-      new THREE.Vector3(0.65, 0.835, -1.7),
-      new THREE.Vector3(0.95, 0.86, -1.82),
-    ]);
+    const codeTex = texLoader.load("/posters/it-toolkit.png");
+    codeTex.colorSpace = THREE.SRGBColorSpace;
 
-    // Dual Monitor Arm (center pole + arms)
-    const armPole = new THREE.Mesh(new THREE.CylinderGeometry(0.025, 0.025, 0.52, 16), metalMat);
-    armPole.position.set(0, 1.06, -1.98);
-    deskGroup.add(armPole);
-    const armBar = new THREE.Mesh(new THREE.BoxGeometry(0.95, 0.03, 0.03), metalMat);
-    armBar.position.set(0, 1.18, -1.92);
-    deskGroup.add(armBar);
+    gltfLoader.load(
+      "/models/standing-desk.glb",
+      (gltf) => {
+        const model = gltf.scene;
+        const box = new THREE.Box3().setFromObject(model);
+        const size = box.getSize(new THREE.Vector3());
+        const scale = 2.4 / Math.max(size.x, 0.001);
+        model.scale.setScalar(scale);
+
+        const scaledBox = new THREE.Box3().setFromObject(model);
+        const center = scaledBox.getCenter(new THREE.Vector3());
+        model.position.set(-center.x, -scaledBox.min.y, -1.55 - center.z);
+
+        model.traverse((child) => {
+          if ((child as THREE.Mesh).isMesh) {
+            const m = child as THREE.Mesh;
+            m.castShadow = true;
+            m.receiveShadow = true;
+            const mat = m.material as THREE.MeshStandardMaterial;
+            const n = (m.name + " " + (mat?.name || "")).toLowerCase();
+            if (n.includes("screen") || n.includes("display") || n.includes("monitor")) {
+              const scrMat = new THREE.MeshStandardMaterial({
+                map: codeTex,
+                emissive: 0xffffff,
+                emissiveMap: codeTex,
+                emissiveIntensity: 0.65,
+                roughness: 0.2,
+              });
+              m.material = scrMat;
+              monitorScreenMats.push(scrMat);
+            } else if (mat && mat.emissive && mat.emissive.getHex() !== 0) {
+              rgbMats.push(mat);
+            }
+          }
+        });
+        tagObject(model, "desk");
+        deskGroup.add(model);
+      },
+      undefined,
+      () => {
+        // Fallback minimal desk if standing-desk.glb not found
+        const fb = new THREE.Mesh(
+          new THREE.BoxGeometry(2.4, 0.08, 1.0),
+          new THREE.MeshStandardMaterial({ color: 0xd6b384, roughness: 0.45 })
+        );
+        fb.position.set(0, 0.78, -1.6);
+        deskGroup.add(fb);
+      }
+    );
+
+    gltfLoader.load("/models/gaming-pc.glb", (gltf) => {
+      const pc = gltf.scene;
+      const box = new THREE.Box3().setFromObject(pc);
+      const size = box.getSize(new THREE.Vector3());
+      const scale = 0.48 / Math.max(size.y, 0.001);
+      pc.scale.setScalar(scale);
+
+      const scaledBox = new THREE.Box3().setFromObject(pc);
+      const center = scaledBox.getCenter(new THREE.Vector3());
+      pc.position.set(0.92 - center.x, 0.78 - scaledBox.min.y, -1.58 - center.z);
+
+      pc.traverse((child) => {
+        if ((child as THREE.Mesh).isMesh) {
+          const m = child as THREE.Mesh;
+          m.castShadow = true;
+          const mat = m.material as THREE.MeshStandardMaterial;
+          if (mat && mat.emissive && mat.emissive.getHex() !== 0) {
+            rgbMats.push(mat);
+          }
+        }
+      });
+      tagObject(pc, "desk");
+      deskGroup.add(pc);
+    });
+
+    scene.add(deskGroup);
 
     // Dual Monitors with CanvasTexture UI
     const makeMonitorTexture = (type: "fpk" | "toolkit") => {
@@ -900,6 +876,26 @@ export default function RoomTourPage() {
     }
     scene.add(chairGroup);
 
+    // Optional /models/chair.glb override
+    gltfLoader.load("/models/chair.glb", (gltf) => {
+      const ch = gltf.scene;
+      const box = new THREE.Box3().setFromObject(ch);
+      const size = box.getSize(new THREE.Vector3());
+      const scale = 1.15 / Math.max(size.y, 0.001);
+      ch.scale.setScalar(scale);
+      const scaledBox = new THREE.Box3().setFromObject(ch);
+      const center = scaledBox.getCenter(new THREE.Vector3());
+      ch.position.set(-center.x, -scaledBox.min.y, -0.82 - center.z);
+      ch.traverse((c) => {
+        if ((c as THREE.Mesh).isMesh) {
+          c.castShadow = true;
+          c.receiveShadow = true;
+        }
+      });
+      chairGroup.visible = false;
+      scene.add(ch);
+    });
+
     // --- ENTERPRISE SERVER RACK (Skills) ---
     const rackGroup = new THREE.Group();
     const rackSteelMat = new THREE.MeshStandardMaterial({
@@ -1078,6 +1074,7 @@ export default function RoomTourPage() {
 
     // --- BOOKSHELF (About Me) ---
     const shelfGroup = new THREE.Group();
+    const woodMat = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.65 });
     const shelfFrame = new THREE.Mesh(new THREE.BoxGeometry(1.1, 1.8, 0.42), woodMat);
     shelfFrame.position.set(-2.2, 0.9, -1.8);
     shelfFrame.castShadow = true;
