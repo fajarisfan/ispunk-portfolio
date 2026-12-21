@@ -505,6 +505,7 @@ export default function RoomTourPage() {
         const center = scaledBox.getCenter(new THREE.Vector3());
         model.position.set(-center.x, -scaledBox.min.y, -1.55 - center.z);
 
+        let screenIdx = 0;
         model.traverse((child) => {
           if ((child as THREE.Mesh).isMesh) {
             const m = child as THREE.Mesh;
@@ -555,7 +556,7 @@ export default function RoomTourPage() {
                 }
               }
               m.geometry.setAttribute("uv", new THREE.BufferAttribute(uvs, 2));
-              const scrTex = mCenter.x < 0 ? win11Tex : toolkitTex;
+              const scrTex = screenIdx++ % 2 === 0 ? win11Tex : toolkitTex;
               const scrMat = new THREE.MeshStandardMaterial({
                 map: scrTex,
                 emissive: new THREE.Color(0xffffff),
