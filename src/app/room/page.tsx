@@ -546,7 +546,7 @@ export default function RoomTourPage() {
 
       const scaledBox = new THREE.Box3().setFromObject(pc);
       const center = scaledBox.getCenter(new THREE.Vector3());
-      pc.position.set(0.92 - center.x, 0.96 - scaledBox.min.y, -1.62 - center.z);
+      pc.position.set(1.15 - center.x, 0.98 - scaledBox.min.y, -1.62 - center.z);
 
       pc.traverse((child) => {
         if ((child as THREE.Mesh).isMesh) {
