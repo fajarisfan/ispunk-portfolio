@@ -674,13 +674,7 @@ export default function RoomTourPage() {
 
     // Old procedural keyboard, mousepad, and mouse removed (using standing-desk.glb)
 
-    const mug = new THREE.Mesh(
-      new THREE.CylinderGeometry(0.045, 0.04, 0.1, 16),
-      new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.3 })
-    );
-    mug.position.set(-0.65, 0.87, -1.42);
-    mug.castShadow = true;
-    deskGroup.add(mug);
+    // Old procedural mug removed
 
     // Old procedural pcGroup removed (using /models/gaming-pc.glb only)
 
@@ -1028,15 +1022,8 @@ export default function RoomTourPage() {
     tagObject(shelfGroup, "bookshelf");
     scene.add(shelfGroup);
 
-    // --- CONTACT DESK LAMP & NOTEBOOK ---
+    // --- CONTACT DESK LAMP ---
     const contactGroup = new THREE.Group();
-    const notebook = new THREE.Mesh(
-      new THREE.BoxGeometry(0.28, 0.03, 0.2),
-      new THREE.MeshStandardMaterial({ color: 0x0ea5e9, roughness: 0.6 })
-    );
-    notebook.position.set(0.85, 0.84, -1.45);
-    notebook.rotation.y = -0.2;
-    contactGroup.add(notebook);
 
     const lampBase = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.12, 0.04), metalMat);
     lampBase.position.set(0.92, 0.84, -1.8);
