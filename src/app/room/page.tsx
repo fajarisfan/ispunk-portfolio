@@ -599,8 +599,7 @@ export default function RoomTourPage() {
       return mGroup;
     };
 
-    deskGroup.add(makeMonitor(-0.44, 0.12, "fpk"));
-    deskGroup.add(makeMonitor(0.44, -0.12, "toolkit"));
+    // Old procedural monitors removed (using standing-desk.glb only)
 
     // Detailed Mechanical Keyboard with individual keycap rows + RGB underglow
     const keyboard = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.018, 0.15), metalMat);
