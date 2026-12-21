@@ -432,8 +432,52 @@ export default function RoomTourPage() {
     const spinningFans: THREE.Object3D[] = [];
     const monitorScreenMats: THREE.MeshStandardMaterial[] = [];
 
-    const codeTex = texLoader.load("/posters/it-toolkit.png");
-    codeTex.colorSpace = THREE.SRGBColorSpace;
+    const toolkitTex = texLoader.load("/posters/it-toolkit.png");
+    toolkitTex.colorSpace = THREE.SRGBColorSpace;
+
+    // Windows 11 Desktop CanvasTexture (Bloom wallpaper + icons + centered taskbar)
+    const w11Canvas = document.createElement("canvas");
+    w11Canvas.width = 512;
+    w11Canvas.height = 288;
+    const w11 = w11Canvas.getContext("2d")!;
+    const bgGrad = w11.createLinearGradient(0, 0, 512, 288);
+    bgGrad.addColorStop(0, "#0f172a");
+    bgGrad.addColorStop(0.5, "#1d4ed8");
+    bgGrad.addColorStop(1, "#0284c7");
+    w11.fillStyle = bgGrad;
+    w11.fillRect(0, 0, 512, 288);
+    // Win11 Bloom petals
+    w11.fillStyle = "rgba(56, 189, 248, 0.45)";
+    w11.beginPath();
+    w11.ellipse(256, 135, 90, 55, -0.3, 0, Math.PI * 2);
+    w11.fill();
+    w11.fillStyle = "rgba(96, 165, 250, 0.55)";
+    w11.beginPath();
+    w11.ellipse(270, 145, 65, 45, 0.4, 0, Math.PI * 2);
+    w11.fill();
+    // Desktop icons
+    [
+      { label: "This PC", color: "#38bdf8", y: 20 },
+      { label: "Recycle", color: "#94a3b8", y: 64 },
+      { label: "VS Code", color: "#0ea5e9", y: 108 },
+      { label: "IT-PRO", color: "#22c55e", y: 152 },
+    ].forEach((ic) => {
+      w11.fillStyle = ic.color;
+      w11.fillRect(18, ic.y, 20, 20);
+      w11.fillStyle = "#f8fafc";
+      w11.font = "9px sans-serif";
+      w11.fillText(ic.label, 14, ic.y + 31);
+    });
+    // Taskbar
+    w11.fillStyle = "rgba(15, 23, 42, 0.85)";
+    w11.fillRect(0, 260, 512, 28);
+    // Centered Start + App icons
+    [200, 224, 248, 272, 296].forEach((ix, idx) => {
+      w11.fillStyle = idx === 0 ? "#38bdf8" : idx === 1 ? "#facc15" : idx === 2 ? "#0ea5e9" : idx === 3 ? "#4ade80" : "#f472b6";
+      w11.fillRect(ix, 266, 14, 14);
+    });
+    const win11Tex = new THREE.CanvasTexture(w11Canvas);
+    win11Tex.colorSpace = THREE.SRGBColorSpace;
 
     gltfLoader.load(
       "/models/standing-desk.glb",
@@ -456,11 +500,17 @@ export default function RoomTourPage() {
             m.receiveShadow = true;
             const mat = m.material as THREE.MeshStandardMaterial;
             const n = (m.name + " " + (mat?.name || "")).toLowerCase();
-            if (n.includes("screen") || n.includes("display") || n.includes("monitor")) {
+            const mBox = new THREE.Box3().setFromObject(m);
+            const mCenter = mBox.getCenter(new THREE.Vector3());
+            const mSize = mBox.getSize(new THREE.Vector3());
+            const isScreenByName = n.includes("screen") || n.includes("display") || n.includes("monitor");
+            const isScreenByPos = mCenter.y > 1.05 && mSize.y > 0.22 && mSize.x > 0.35 && mSize.z < 0.1;
+            if (isScreenByName || isScreenByPos) {
+              const scrTex = mCenter.x < 0 ? win11Tex : toolkitTex;
               const scrMat = new THREE.MeshStandardMaterial({
-                map: codeTex,
+                map: scrTex,
                 emissive: 0xffffff,
-                emissiveMap: codeTex,
+                emissiveMap: scrTex,
                 emissiveIntensity: 0.75,
                 roughness: 0.2,
               });
@@ -601,65 +651,7 @@ export default function RoomTourPage() {
 
     // Old procedural monitors removed (using standing-desk.glb only)
 
-    // Detailed Mechanical Keyboard with individual keycap rows + RGB underglow
-    const keyboard = new THREE.Mesh(new THREE.BoxGeometry(0.44, 0.018, 0.15), metalMat);
-    keyboard.position.set(-0.08, 0.838, -1.45);
-    deskGroup.add(keyboard);
-    const keycapMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.5 });
-    for (let r = 0; r < 4; r++) {
-      for (let c = 0; c < 12; c++) {
-        const key = new THREE.Mesh(new THREE.BoxGeometry(0.026, 0.01, 0.024), keycapMat);
-        key.position.set(-0.27 + c * 0.034, 0.85, -1.5 + r * 0.032);
-        deskGroup.add(key);
-      }
-    }
-    const kbRgb = new THREE.Mesh(
-      new THREE.BoxGeometry(0.42, 0.008, 0.13),
-      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.2 })
-    );
-    kbRgb.position.set(-0.08, 0.832, -1.45);
-    deskGroup.add(kbRgb);
-
-    // Gaming Mousepad with Purple Geometric Pattern + Gaming Mouse with Red LED
-    const padCanvas = document.createElement("canvas");
-    padCanvas.width = 256;
-    padCanvas.height = 256;
-    const pCtx = padCanvas.getContext("2d")!;
-    pCtx.fillStyle = "#09090b";
-    pCtx.fillRect(0, 0, 256, 256);
-    pCtx.strokeStyle = "#a855f7";
-    pCtx.lineWidth = 3;
-    for (let i = 0; i < 8; i++) {
-      pCtx.beginPath();
-      pCtx.moveTo(0, i * 36);
-      pCtx.lineTo(256, (i * 36 + 80) % 256);
-      pCtx.stroke();
-    }
-    const padTex = new THREE.CanvasTexture(padCanvas);
-    padTex.colorSpace = THREE.SRGBColorSpace;
-    const mousePad = new THREE.Mesh(
-      new THREE.BoxGeometry(0.36, 0.006, 0.28),
-      new THREE.MeshStandardMaterial({ map: padTex, roughness: 0.85 })
-    );
-    mousePad.position.set(0.36, 0.828, -1.45);
-    deskGroup.add(mousePad);
-
-    const mouse = new THREE.Mesh(
-      new THREE.SphereGeometry(0.04, 16, 12),
-      new THREE.MeshStandardMaterial({ color: 0x18181b, roughness: 0.35, metalness: 0.4 })
-    );
-    mouse.scale.set(0.75, 0.45, 1.25);
-    mouse.position.set(0.36, 0.842, -1.45);
-    deskGroup.add(mouse);
-    const mouseLedMat = new THREE.MeshStandardMaterial({
-      color: 0xef4444,
-      emissive: 0xef4444,
-      emissiveIntensity: 1.4,
-    });
-    rgbMats.push(mouseLedMat);
-    const mouseLed = new THREE.Mesh(new THREE.BoxGeometry(0.012, 0.006, 0.025), mouseLedMat);
-    mouseLed.position.set(0.36, 0.856, -1.46);
-    deskGroup.add(mouseLed);
+    // Old procedural keyboard, mousepad, and mouse removed (using standing-desk.glb)
 
     const mug = new THREE.Mesh(
       new THREE.CylinderGeometry(0.045, 0.04, 0.1, 16),
