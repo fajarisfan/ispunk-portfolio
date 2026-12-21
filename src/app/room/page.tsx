@@ -969,18 +969,18 @@ export default function RoomTourPage() {
     makeCable(
       [
         new THREE.Vector3(1.85, 1.35, -1.55),
-        new THREE.Vector3(1.5, 0.4, -1.85),
-        new THREE.Vector3(1.1, 0.25, -1.95),
-        new THREE.Vector3(0.8, 0.78, -1.85),
+        new THREE.Vector3(1.55, 0.4, -1.85),
+        new THREE.Vector3(1.32, 0.55, -1.9),
+        new THREE.Vector3(1.24, 1.05, -1.85),
       ],
       0x0284c7
     );
     makeCable(
       [
         new THREE.Vector3(1.85, 0.85, -1.62),
-        new THREE.Vector3(1.48, 0.32, -1.88),
-        new THREE.Vector3(1.12, 0.22, -1.96),
-        new THREE.Vector3(0.75, 0.78, -1.88),
+        new THREE.Vector3(1.52, 0.32, -1.88),
+        new THREE.Vector3(1.3, 0.5, -1.92),
+        new THREE.Vector3(1.2, 1.02, -1.85),
       ],
       0x111827
     );
