@@ -700,16 +700,32 @@ export default function RoomTourPage() {
     pcGlass.position.set(-0.122, 0.02, 0);
     pcGroup.add(pcGlass);
 
-    // 2 Front RGB Fans (Cyan & Magenta) - animated spinning
+    // 2 Front RGB Fans (Cyan & Magenta) with visible spinning blades
     [0.1, -0.06].forEach((fy, idx) => {
       const c = idx === 0 ? 0x38bdf8 : 0xd946ef;
       const fanMat = new THREE.MeshStandardMaterial({ color: c, emissive: c, emissiveIntensity: 1.6 });
       rgbMats.push(fanMat);
-      const fFan = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.012, 8, 20), fanMat);
-      fFan.position.set(0, fy, 0.222);
-      spinningFans.push(fFan);
-      pcGroup.add(fFan);
+      const fanGroup = new THREE.Group();
+      const ring = new THREE.Mesh(new THREE.TorusGeometry(0.055, 0.012, 8, 20), fanMat);
+      fanGroup.add(ring);
+      const bladeMat = new THREE.MeshStandardMaterial({ color: 0x334155, roughness: 0.4 });
+      for (let b = 0; b < 4; b++) {
+        const blade = new THREE.Mesh(new THREE.BoxGeometry(0.09, 0.015, 0.006), bladeMat);
+        blade.rotation.z = (b * Math.PI) / 4;
+        fanGroup.add(blade);
+      }
+      fanGroup.position.set(0, fy, 0.222);
+      spinningFans.push(fanGroup);
+      pcGroup.add(fanGroup);
     });
+
+    // Classic PC Power Button (top-front edge)
+    const pcPowerBtn = new THREE.Mesh(
+      new THREE.CylinderGeometry(0.014, 0.014, 0.008, 16),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.8 })
+    );
+    pcPowerBtn.position.set(0.06, 0.232, 0.17);
+    pcGroup.add(pcPowerBtn);
 
     // Rear RGB Fan + CPU Cooler RGB + GPU + PSU Shroud
     const rFan = new THREE.Mesh(
