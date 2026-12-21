@@ -651,6 +651,25 @@ export default function RoomTourPage() {
       console.error("Failed to load /models/gaming-pc.glb:", err);
     });
 
+    // Guaranteed Dual Screen Overlays (Left: Windows 11, Right: IT-SUPPORT PRO)
+    [
+      { x: -0.37, rotY: 0.14, tex: win11Tex },
+      { x: 0.37, rotY: -0.14, tex: toolkitTex },
+    ].forEach(({ x, rotY, tex }) => {
+      const scrMat = new THREE.MeshStandardMaterial({
+        map: tex,
+        emissive: new THREE.Color(0xffffff),
+        emissiveMap: tex,
+        emissiveIntensity: 0.9,
+        roughness: 0.15,
+      });
+      monitorScreenMats.push(scrMat);
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.34), scrMat);
+      scr.position.set(x, 1.73, -1.58);
+      scr.rotation.y = rotY;
+      deskGroup.add(scr);
+    });
+
     scene.add(deskGroup);
 
     // Dual Monitors with CanvasTexture UI
