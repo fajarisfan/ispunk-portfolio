@@ -546,7 +546,7 @@ export default function RoomTourPage() {
 
       const scaledBox = new THREE.Box3().setFromObject(pc);
       const center = scaledBox.getCenter(new THREE.Vector3());
-      pc.position.set(0.92 - center.x, 0.78 - scaledBox.min.y, -1.52 - center.z);
+      pc.position.set(0.92 - center.x, 0.96 - scaledBox.min.y, -1.62 - center.z);
 
       pc.traverse((child) => {
         if ((child as THREE.Mesh).isMesh) {
@@ -562,6 +562,25 @@ export default function RoomTourPage() {
       deskGroup.add(pc);
     }, undefined, (err) => {
       console.error("Failed to load /models/gaming-pc.glb:", err);
+    });
+
+    // Guaranteed Dual Screen Overlays (Left: Windows 11, Right: IT-SUPPORT PRO)
+    [
+      { x: -0.32, rotY: 0.14, tex: win11Tex },
+      { x: 0.32, rotY: -0.14, tex: toolkitTex },
+    ].forEach(({ x, rotY, tex }) => {
+      const scrMat = new THREE.MeshStandardMaterial({
+        map: tex,
+        emissive: 0xffffff,
+        emissiveMap: tex,
+        emissiveIntensity: 0.8,
+        roughness: 0.15,
+      });
+      monitorScreenMats.push(scrMat);
+      const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.56, 0.31), scrMat);
+      scr.position.set(x, 1.24, -1.52);
+      scr.rotation.y = rotY;
+      deskGroup.add(scr);
     });
 
     scene.add(deskGroup);
@@ -765,7 +784,7 @@ export default function RoomTourPage() {
 
     // 3D Real-Time Digital Desk Clock
     const clockBody = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.09, 0.06), metalMat);
-    clockBody.position.set(-0.92, 0.865, -1.45);
+    clockBody.position.set(-0.92, 1.005, -1.45);
     clockBody.rotation.y = 0.25;
     clockBody.castShadow = true;
     deskGroup.add(clockBody);
@@ -785,7 +804,7 @@ export default function RoomTourPage() {
         emissiveIntensity: 1.1,
       })
     );
-    clockScreen.position.set(-0.912, 0.865, -1.418);
+    clockScreen.position.set(-0.912, 1.005, -1.418);
     clockScreen.rotation.y = 0.25;
     deskGroup.add(clockScreen);
 
