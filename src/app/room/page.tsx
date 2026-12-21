@@ -583,12 +583,19 @@ export default function RoomTourPage() {
         if ((child as THREE.Mesh).isMesh) {
           const m = child as THREE.Mesh;
           m.castShadow = true;
+          const n = m.name.toLowerCase();
+          if (n.includes("fan") || n.includes("rotor") || n.includes("blade")) {
+            spinningFans.push(m);
+          }
           const mat = m.material as THREE.MeshStandardMaterial;
           if (mat && mat.emissive && mat.emissive.getHex() !== 0) {
             rgbMats.push(mat);
           }
         }
       });
+      const pcGlow = new THREE.PointLight(0x38bdf8, 0.9, 0.7);
+      pcGlow.position.set(1.04, 1.12, -1.72);
+      deskGroup.add(pcGlow);
       tagObject(pc, "desk");
       deskGroup.add(pc);
     }, undefined, (err) => {
@@ -965,7 +972,7 @@ export default function RoomTourPage() {
     const makeCable = (pts: THREE.Vector3[], color: number) => {
       const curve = new THREE.CatmullRomCurve3(pts);
       const mesh = new THREE.Mesh(
-        new THREE.TubeGeometry(curve, 24, 0.013, 8, false),
+        new THREE.TubeGeometry(curve, 48, 0.005, 8, false),
         new THREE.MeshStandardMaterial({ color, roughness: 0.5 })
       );
       rackGroup.add(mesh);
@@ -973,18 +980,18 @@ export default function RoomTourPage() {
     makeCable(
       [
         new THREE.Vector3(1.85, 1.35, -1.55),
-        new THREE.Vector3(1.55, 0.4, -1.85),
-        new THREE.Vector3(1.32, 0.55, -1.9),
-        new THREE.Vector3(1.24, 1.05, -1.85),
+        new THREE.Vector3(1.55, 0.35, -1.85),
+        new THREE.Vector3(1.25, 0.45, -1.9),
+        new THREE.Vector3(1.04, 1.05, -1.85),
       ],
       0x0284c7
     );
     makeCable(
       [
         new THREE.Vector3(1.85, 0.85, -1.62),
-        new THREE.Vector3(1.52, 0.32, -1.88),
-        new THREE.Vector3(1.3, 0.5, -1.92),
-        new THREE.Vector3(1.2, 1.02, -1.85),
+        new THREE.Vector3(1.52, 0.28, -1.88),
+        new THREE.Vector3(1.22, 0.4, -1.92),
+        new THREE.Vector3(1.02, 1.02, -1.85),
       ],
       0x111827
     );
