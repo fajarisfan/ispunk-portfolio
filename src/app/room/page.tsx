@@ -108,6 +108,9 @@ export default function RoomTourPage() {
   const [activeId, setActiveId] = useState<HotspotId | null>(null);
   const [hoveredId, setHoveredId] = useState<HotspotId | null>(null);
   const [showFpkSim, setShowFpkSim] = useState(false);
+  const [showBuildGame, setShowBuildGame] = useState(false);
+  const [buildMode, setBuildMode] = useState<"pc" | "server">("pc");
+  const [installedParts, setInstalledParts] = useState<string[]>([]);
   const [isNight, setIsNight] = useState(false);
   const [serverPower, setServerPower] = useState<"on" | "off" | "booting">("on");
   const [autoTour, setAutoTour] = useState(false);
@@ -593,6 +596,36 @@ export default function RoomTourPage() {
     mug.position.set(-0.65, 0.87, -1.42);
     mug.castShadow = true;
     deskGroup.add(mug);
+
+    // 3D PC Tower (CPU) with Tempered Glass & RGB Fan on Desk
+    const pcCase = new THREE.Mesh(
+      new THREE.BoxGeometry(0.24, 0.46, 0.44),
+      new THREE.MeshStandardMaterial({ color: 0x181a1f, metalness: 0.8, roughness: 0.35 })
+    );
+    pcCase.position.set(1.02, 1.05, -1.62);
+    pcCase.castShadow = true;
+    deskGroup.add(pcCase);
+
+    const pcGlass = new THREE.Mesh(
+      new THREE.PlaneGeometry(0.36, 0.38),
+      new THREE.MeshPhysicalMaterial({
+        color: 0x0f172a,
+        transmission: 0.75,
+        roughness: 0.1,
+        transparent: true,
+      })
+    );
+    pcGlass.rotation.y = -Math.PI / 2;
+    pcGlass.position.set(0.898, 1.05, -1.62);
+    deskGroup.add(pcGlass);
+
+    const pcFan = new THREE.Mesh(
+      new THREE.TorusGeometry(0.06, 0.012, 8, 20),
+      new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x38bdf8, emissiveIntensity: 1.4 })
+    );
+    pcFan.rotation.y = -Math.PI / 2;
+    pcFan.position.set(0.905, 1.12, -1.62);
+    deskGroup.add(pcFan);
 
     // 3D Real-Time Digital Desk Clock
     const clockBody = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.09, 0.06), metalMat);
@@ -1332,7 +1365,7 @@ export default function RoomTourPage() {
                   <div style={{ position: "relative", width: 52, height: 52, flexShrink: 0 }}>
                     {!avatarError ? (
                       <img
-                        src="/avatar.jpg"
+                        src="/profile.webp"
                         alt="Isfan Fajar Anugrah"
                         onError={() => setAvatarError(true)}
                         style={{
@@ -1455,6 +1488,25 @@ export default function RoomTourPage() {
                 >
                   ▶ Jalankan Simulasi FPK Converter
                 </button>
+                <button
+                  onClick={() => {
+                    setInstalledParts([]);
+                    setShowBuildGame(true);
+                  }}
+                  style={{
+                    width: "100%",
+                    padding: "10px 12px",
+                    borderRadius: 10,
+                    border: "none",
+                    background: "#7c3aed",
+                    color: "#ffffff",
+                    fontSize: 12,
+                    fontWeight: 700,
+                    cursor: "pointer",
+                  }}
+                >
+                  🎮 Mini-Game: Rakit PC &amp; Server
+                </button>
                 <a
                   href="https://drive.google.com/file/d/1R4XqTc5q9mzig1Y1P1B4-M6sBySkFpsb/view?usp=sharing"
                   target="_blank"
@@ -1478,9 +1530,8 @@ export default function RoomTourPage() {
             )}
             {(activeInfo.id === "bookshelf" || activeInfo.id === "contact") && (
               <a
-                href="https://drive.google.com/file/d/GANTI_ID_CV_ANDA/view"
-                target="_blank"
-                rel="noopener noreferrer"
+                href="/Isfan-Fajar-Anugrah-CV.pdf"
+                download="Isfan-Fajar-Anugrah-CV.pdf"
                 style={{
                   display: "block",
                   textAlign: "center",
@@ -1523,6 +1574,107 @@ export default function RoomTourPage() {
                   : "⏻ Power Server: OFF (Klik untuk Nyalakan)"}
               </button>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Modal Mini-Game Rakit PC & Server */}
+      {showBuildGame && (
+        <div
+          style={{
+            position: "fixed",
+            inset: 0,
+            background: "rgba(15,23,42,0.75)",
+            backdropFilter: "blur(4px)",
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "center",
+            zIndex: 50,
+            padding: 16,
+          }}
+        >
+          <div
+            style={{
+              width: "100%",
+              maxWidth: 520,
+              background: "#0f172a",
+              color: "#f8fafc",
+              borderRadius: 16,
+              border: "1px solid #334155",
+              padding: 20,
+              boxShadow: "0 20px 40px rgba(0,0,0,0.4)",
+            }}
+          >
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 12 }}>
+              <div style={{ fontSize: 16, fontWeight: 700 }}>🎮 Simulasi Rakit {buildMode === "pc" ? "PC Workstation" : "Enterprise Server"}</div>
+              <button
+                onClick={() => setShowBuildGame(false)}
+                style={{ border: "none", background: "#ef4444", color: "#fff", borderRadius: 8, padding: "4px 10px", fontSize: 12, fontWeight: 700, cursor: "pointer" }}
+              >
+                Tutup ✕
+              </button>
+            </div>
+
+            <div style={{ display: "flex", gap: 8, marginBottom: 14 }}>
+              <button
+                onClick={() => { setBuildMode("pc"); setInstalledParts([]); }}
+                style={{ flex: 1, padding: "8px", borderRadius: 8, border: "none", fontWeight: 700, fontSize: 12, cursor: "pointer", background: buildMode === "pc" ? "#0284c7" : "#1e293b", color: "#fff" }}
+              >
+                🖥️ Rakit PC
+              </button>
+              <button
+                onClick={() => { setBuildMode("server"); setInstalledParts([]); }}
+                style={{ flex: 1, padding: "8px", borderRadius: 8, border: "none", fontWeight: 700, fontSize: 12, cursor: "pointer", background: buildMode === "server" ? "#0284c7" : "#1e293b", color: "#fff" }}
+              >
+                🗄️ Rakit Server
+              </button>
+            </div>
+
+            <div style={{ fontSize: 12, color: "#94a3b8", marginBottom: 10 }}>
+              Klik komponen di bawah untuk memasangnya ke dalam casing:
+            </div>
+
+            <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8, marginBottom: 14 }}>
+              {(buildMode === "pc"
+                ? ["Power Supply (PSU)", "Motherboard + CPU", "RAM DDR4/DDR5", "NVMe SSD", "GPU / Graphics", "Cooling Fan"]
+                : ["Redundant PSU", "Server Motherboard + Xeon", "ECC RAM", "RAID Storage Bay", "Dual-Port 10G NIC", "Rack Rail & Cooling"]
+              ).map((part) => {
+                const done = installedParts.includes(part);
+                return (
+                  <button
+                    key={part}
+                    onClick={() => {
+                      if (!done) setInstalledParts((prev) => [...prev, part]);
+                    }}
+                    style={{
+                      padding: "10px",
+                      borderRadius: 10,
+                      border: done ? "1px solid #22c55e" : "1px solid #334155",
+                      background: done ? "rgba(34,197,94,0.15)" : "#1e293b",
+                      color: done ? "#4ade80" : "#e2e8f0",
+                      fontSize: 12,
+                      fontWeight: 600,
+                      cursor: done ? "default" : "pointer",
+                      textAlign: "left",
+                    }}
+                  >
+                    {done ? "✅ " : "➕ "} {part}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div style={{ background: "#020617", borderRadius: 10, padding: 12, border: "1px solid #1e293b", fontSize: 12, fontFamily: "monospace" }}>
+              {installedParts.length === 6 ? (
+                <span style={{ color: "#4ade80", fontWeight: 700 }}>
+                  [POST OK] Semua 6 komponen terpasang! {buildMode === "pc" ? "PC Workstation" : "Server"} berhasil BOOTING &amp; ONLINE! 🚀
+                </span>
+              ) : (
+                <span style={{ color: "#38bdf8" }}>
+                  Status: {installedParts.length}/6 komponen terpasang...
+                </span>
+              )}
+            </div>
           </div>
         </div>
       )}
