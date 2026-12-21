@@ -1037,6 +1037,44 @@ export default function RoomTourPage() {
     tagObject(rackGroup, "rack");
     scene.add(rackGroup);
 
+    // /models/data-center-server-rack.glb override
+    gltfLoader.load("/models/data-center-server-rack.glb", (gltf) => {
+      const rack = gltf.scene;
+      const box = new THREE.Box3().setFromObject(rack);
+      const size = box.getSize(new THREE.Vector3());
+      const scale = 1.6 / Math.max(size.y, 0.001);
+      rack.scale.setScalar(scale);
+      const scaledBox = new THREE.Box3().setFromObject(rack);
+      const center = scaledBox.getCenter(new THREE.Vector3());
+      rack.position.set(2.2 - center.x, -scaledBox.min.y, -1.62 - center.z);
+      rack.traverse((c) => {
+        if ((c as THREE.Mesh).isMesh) {
+          const m = c as THREE.Mesh;
+          m.castShadow = true;
+          m.receiveShadow = true;
+          const mat = m.material as THREE.MeshStandardMaterial;
+          if (mat && mat.emissive && mat.emissive.getHex() !== 0) {
+            serverLeds.push(mat);
+          }
+        }
+      });
+      // Add status LED bar on front of data-center-server-rack.glb
+      for (let i = 0; i < 6; i++) {
+        const ledMat = new THREE.MeshStandardMaterial({
+          color: i % 3 === 0 ? 0xf97316 : 0x22c55e,
+          emissive: i % 3 === 0 ? 0xf97316 : 0x22c55e,
+          emissiveIntensity: 1.4,
+        });
+        serverLeds.push(ledMat);
+        const led = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.012, 0.012), ledMat);
+        led.position.set(2.05 + i * 0.06, 1.45, -1.32);
+        scene.add(led);
+      }
+      rackGroup.visible = false;
+      tagObject(rack, "rack");
+      scene.add(rack);
+    });
+
     // --- BOOKSHELF (About Me) ---
     const shelfGroup = new THREE.Group();
     const woodMat = new THREE.MeshStandardMaterial({ color: 0x8b5a2b, roughness: 0.65 });
