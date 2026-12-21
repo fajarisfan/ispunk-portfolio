@@ -431,6 +431,9 @@ export default function RoomTourPage() {
     const rgbMats: THREE.MeshStandardMaterial[] = [];
     const spinningFans: THREE.Object3D[] = [];
     const monitorScreenMats: THREE.MeshStandardMaterial[] = [];
+    let deskSurfaceY = 0.96;
+    let loadedPc: THREE.Object3D | null = null;
+    let pcMinY = 0;
 
     const toolkitTex = texLoader.load("/posters/it-toolkit.png");
     toolkitTex.colorSpace = THREE.SRGBColorSpace;
@@ -509,9 +512,9 @@ export default function RoomTourPage() {
               const scrTex = mCenter.x < 0 ? win11Tex : toolkitTex;
               const scrMat = new THREE.MeshStandardMaterial({
                 map: scrTex,
-                emissive: 0xffffff,
+                emissive: new THREE.Color(0xffffff),
                 emissiveMap: scrTex,
-                emissiveIntensity: 0.75,
+                emissiveIntensity: 0.9,
                 roughness: 0.2,
               });
               m.material = scrMat;
@@ -523,6 +526,22 @@ export default function RoomTourPage() {
         });
         tagObject(model, "desk");
         deskGroup.add(model);
+
+        // Raycast downward to find exact desk surfaceY
+        model.updateMatrixWorld(true);
+        const downRay = new THREE.Raycaster(
+          new THREE.Vector3(0, 1.35, -1.55),
+          new THREE.Vector3(0, -1, 0)
+        );
+        const hits = downRay.intersectObject(model, true);
+        if (hits.length > 0) {
+          deskSurfaceY = hits[0].point.y;
+          clockBody.position.y = deskSurfaceY + 0.045;
+          clockScreen.position.y = deskSurfaceY + 0.045;
+          if (loadedPc) {
+            loadedPc.position.y = deskSurfaceY - pcMinY;
+          }
+        }
       },
       undefined,
       () => {
@@ -540,13 +559,15 @@ export default function RoomTourPage() {
       const pc = gltf.scene;
       const box = new THREE.Box3().setFromObject(pc);
       const size = box.getSize(new THREE.Vector3());
-      const scale = 0.38 / Math.max(size.y, 0.001);
+      const scale = 0.34 / Math.max(size.y, 0.001);
       pc.scale.setScalar(scale);
       pc.rotation.y = -0.35;
 
       const scaledBox = new THREE.Box3().setFromObject(pc);
       const center = scaledBox.getCenter(new THREE.Vector3());
-      pc.position.set(1.22 - center.x, 0.96 - scaledBox.min.y, -1.72 - center.z);
+      pcMinY = scaledBox.min.y;
+      loadedPc = pc;
+      pc.position.set(1.24 - center.x, deskSurfaceY - pcMinY, -1.72 - center.z);
 
       pc.traverse((child) => {
         if ((child as THREE.Mesh).isMesh) {
