@@ -544,7 +544,7 @@ export default function RoomTourPage() {
               kbRgbMats.push(kbMat);
               return;
             }
-            if ((mat?.name === "Screen" || isScreenByName || isScreenByPos) && n.includes("dual monitors")) {
+            if (mat?.name === "Screen" && !n.includes("keyboard") && !n.includes("key") && !n.includes("cable")) {
               m.geometry.computeBoundingBox();
               const gb = m.geometry.boundingBox!;
               const pos = m.geometry.attributes.position;
