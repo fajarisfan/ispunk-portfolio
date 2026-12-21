@@ -504,7 +504,7 @@ export default function RoomTourPage() {
             const mCenter = mBox.getCenter(new THREE.Vector3());
             const mSize = mBox.getSize(new THREE.Vector3());
             const isScreenByName = n.includes("screen") || n.includes("display") || n.includes("monitor");
-            const isScreenByPos = mCenter.y > 1.05 && mSize.y > 0.22 && mSize.x > 0.35 && mSize.z < 0.1;
+            const isScreenByPos = mCenter.y > 1.35 && mSize.y > 0.25 && mSize.x > 0.35 && mSize.z < 0.12;
             if (isScreenByName || isScreenByPos) {
               const scrTex = mCenter.x < 0 ? win11Tex : toolkitTex;
               const scrMat = new THREE.MeshStandardMaterial({
@@ -540,13 +540,13 @@ export default function RoomTourPage() {
       const pc = gltf.scene;
       const box = new THREE.Box3().setFromObject(pc);
       const size = box.getSize(new THREE.Vector3());
-      const scale = 0.48 / Math.max(size.y, 0.001);
+      const scale = 0.38 / Math.max(size.y, 0.001);
       pc.scale.setScalar(scale);
       pc.rotation.y = -0.35;
 
       const scaledBox = new THREE.Box3().setFromObject(pc);
       const center = scaledBox.getCenter(new THREE.Vector3());
-      pc.position.set(1.15 - center.x, 0.98 - scaledBox.min.y, -1.62 - center.z);
+      pc.position.set(1.22 - center.x, 0.96 - scaledBox.min.y, -1.72 - center.z);
 
       pc.traverse((child) => {
         if ((child as THREE.Mesh).isMesh) {
@@ -562,25 +562,6 @@ export default function RoomTourPage() {
       deskGroup.add(pc);
     }, undefined, (err) => {
       console.error("Failed to load /models/gaming-pc.glb:", err);
-    });
-
-    // Dual Screen Overlays aligned directly onto standing-desk.glb monitors
-    [
-      { x: -0.34, rotY: 0.14, tex: win11Tex },
-      { x: 0.34, rotY: -0.14, tex: toolkitTex },
-    ].forEach(({ x, rotY, tex }) => {
-      const scrMat = new THREE.MeshStandardMaterial({
-        map: tex,
-        emissive: 0xffffff,
-        emissiveMap: tex,
-        emissiveIntensity: 0.85,
-        roughness: 0.15,
-      });
-      monitorScreenMats.push(scrMat);
-      const scr = new THREE.Mesh(new THREE.PlaneGeometry(0.62, 0.35), scrMat);
-      scr.position.set(x, 1.84, -1.65);
-      scr.rotation.y = rotY;
-      deskGroup.add(scr);
     });
 
     scene.add(deskGroup);
@@ -682,9 +663,9 @@ export default function RoomTourPage() {
 
     // Old procedural pcGroup removed (using /models/gaming-pc.glb only)
 
-    // 3D Real-Time Digital Desk Clock
+    // 3D Real-Time Digital Desk Clock on left desk surface
     const clockBody = new THREE.Mesh(new THREE.BoxGeometry(0.22, 0.09, 0.06), metalMat);
-    clockBody.position.set(-0.92, 1.005, -1.45);
+    clockBody.position.set(-0.82, 1.01, -1.35);
     clockBody.rotation.y = 0.25;
     clockBody.castShadow = true;
     deskGroup.add(clockBody);
@@ -704,7 +685,7 @@ export default function RoomTourPage() {
         emissiveIntensity: 1.1,
       })
     );
-    clockScreen.position.set(-0.912, 1.005, -1.418);
+    clockScreen.position.set(-0.812, 1.01, -1.318);
     clockScreen.rotation.y = 0.25;
     deskGroup.add(clockScreen);
 
