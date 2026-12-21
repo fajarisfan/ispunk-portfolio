@@ -532,6 +532,17 @@ export default function RoomTourPage() {
               mouseMesh = m;
               mouseBasePos.copy(m.position);
             }
+            if (n.includes("keyboard") || n.includes("key")) {
+              const kbMat = new THREE.MeshStandardMaterial({
+                color: 0x181a1f,
+                emissive: 0x38bdf8,
+                emissiveIntensity: 0.7,
+                roughness: 0.4,
+              });
+              m.material = kbMat;
+              rgbMats.push(kbMat);
+              return;
+            }
             if (mat?.name === "Screen" || isScreenByName || isScreenByPos) {
               m.geometry.computeBoundingBox();
               const gb = m.geometry.boundingBox!;
