@@ -803,8 +803,8 @@ export default function RoomTourPage() {
     }
     scene.add(chairGroup);
 
-    // Optional /models/chair.glb override
-    gltfLoader.load("/models/chair.glb", (gltf) => {
+    // /models/Chair.glb override (case-sensitive for Linux/Vercel)
+    gltfLoader.load("/models/Chair.glb", (gltf) => {
       const ch = gltf.scene;
       const box = new THREE.Box3().setFromObject(ch);
       const size = box.getSize(new THREE.Vector3());
@@ -1038,6 +1038,27 @@ export default function RoomTourPage() {
     shelfGroup.add(nasLed);
     tagObject(shelfGroup, "bookshelf");
     scene.add(shelfGroup);
+
+    // /models/bookcase.glb override
+    gltfLoader.load("/models/bookcase.glb", (gltf) => {
+      const bc = gltf.scene;
+      const box = new THREE.Box3().setFromObject(bc);
+      const size = box.getSize(new THREE.Vector3());
+      const scale = 1.8 / Math.max(size.y, 0.001);
+      bc.scale.setScalar(scale);
+      const scaledBox = new THREE.Box3().setFromObject(bc);
+      const center = scaledBox.getCenter(new THREE.Vector3());
+      bc.position.set(-2.2 - center.x, -scaledBox.min.y, -1.8 - center.z);
+      bc.traverse((c) => {
+        if ((c as THREE.Mesh).isMesh) {
+          c.castShadow = true;
+          c.receiveShadow = true;
+        }
+      });
+      shelfGroup.visible = false;
+      tagObject(bc, "bookshelf");
+      scene.add(bc);
+    });
 
     // --- NIGHT MODE WARM POINT LIGHT (physical desk lamp removed) ---
     const contactGroup = new THREE.Group();
